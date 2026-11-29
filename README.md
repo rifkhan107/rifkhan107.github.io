@@ -1,56 +1,34 @@
-# Welcome to your Lovable project
+# rifkhan107.github.io
 
-## Project info
+Personal portfolio of Mohamed Rifkhan, DevOps engineer. Live at https://rifkhan107.github.io/.
 
-**URL**: https://rifkhan107.github.io/
+Built with [Astro](https://astro.build) as a static site: plain HTML and CSS, about 7 KB of
+JavaScript (smooth scrolling, theme switch, contact form). Black and white only.
 
-## How can I edit this code?
-
-**Use your preferred IDE**
-
-If you want to work locally using your ow
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+## Develop
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # outputs to dist/
+npm run preview   # serve the built site
 ```
 
-**Edit a file directly in GitHub**
+## Editing content
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+All text lives in [`src/data/site.ts`](src/data/site.ts): profile, experience, skills,
+certifications, education and community. Articles are pulled from dev.to at build time
+([`src/data/posts.ts`](src/data/posts.ts)).
 
-**Use GitHub Codespaces**
+| What | Where |
+| --- | --- |
+| Page structure | `src/pages/index.astro` |
+| Styles and design tokens | `src/styles/global.css` |
+| Client-side behaviour | `src/scripts/main.ts` |
+| Portrait | `src/assets/avatar.jpg` (optimised to AVIF/WebP at build) |
+| Favicon, social image | `public/`, regenerate with `node scripts/make-icons.mjs` |
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Deploy
 
-## What technologies are used for this project?
-
-This project is built with .
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-
-
+Pushing to `main` builds and deploys to GitHub Pages via `.github/workflows/deploy.yml`.
+The workflow also runs every Monday so new dev.to posts appear automatically.
