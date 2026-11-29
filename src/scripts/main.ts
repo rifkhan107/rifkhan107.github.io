@@ -1,110 +1,113 @@
-import Lenis from "lenis";
-
 const root = document.documentElement;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------------------------------------------------------------
-   Smooth scrolling (wheel and anchor links). Native scroll is kept
-   for touch devices and for anyone who prefers reduced motion.
+   History: pick a point on the timeline to read it, filter by
+   branch, and fold older commits away.
 ---------------------------------------------------------------- */
-let lenis: Lenis | null = null;
+const history = document.querySelector<HTMLElement>("#history");
 
-if (!reduceMotion) {
-  const headerOffset = () =>
-    -(document.querySelector<HTMLElement>(".site-header")?.offsetHeight ?? 64) - 16;
+if (history) {
+  const points = history.querySelectorAll<HTMLButtonElement>("[data-commit]");
+  const details = history.querySelectorAll<HTMLElement>("[data-detail]");
 
-  lenis = new Lenis({
-    autoRaf: true,
-    lerp: 0.11,
-    anchors: { offset: headerOffset(), duration: 1.1 },
-  });
+  points.forEach((point) =>
+    point.addEventListener("click", () => {
+      const id = point.dataset.commit;
+      points.forEach((p) => p.setAttribute("aria-pressed", String(p === point)));
+      details.forEach((d) => (d.hidden = d.dataset.detail !== id));
+    }),
+  );
+
+  const filterButtons = history.querySelectorAll<HTMLButtonElement>("[data-filter]");
+  filterButtons.forEach((button) =>
+    button.addEventListener("click", () => {
+      const filter = button.dataset.filter!;
+      filterButtons.forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+      if (filter === "all") delete history.dataset.filter;
+      else history.dataset.filter = filter;
+      // A filtered view should show the whole branch, older commits included.
+      if (filter !== "all") expandLog();
+    }),
+  );
+
+  const log = history.querySelector<HTMLElement>("[data-log]");
+  const more = history.querySelector<HTMLButtonElement>("[data-more]");
+
+  function expandLog() {
+    if (!log) return;
+    delete log.dataset.collapsed;
+    if (more) more.hidden = true;
+  }
+
+  if (log && more && log.querySelector("[data-older]")) {
+    log.dataset.collapsed = "";
+    more.hidden = false;
+    more.addEventListener("click", expandLog);
+  }
 }
 
 /* ---------------------------------------------------------------
-   Theme toggle: the new theme grows as a circle from the button.
+   Theme switch: the new theme grows as a circle from the button.
 ---------------------------------------------------------------- */
-const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
 const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+const toggles = document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]");
+
+function labelToggles() {
+  const label = root.dataset.theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+  toggles.forEach((t) => t.setAttribute("aria-label", label));
+}
 
 function setTheme(theme: "light" | "dark") {
   root.dataset.theme = theme;
   themeMeta?.setAttribute("content", theme === "light" ? "#ffffff" : "#000000");
-  toggle?.setAttribute("aria-label", theme === "light" ? "Switch to dark theme" : "Switch to light theme");
+  labelToggles();
   try {
     localStorage.setItem("theme", theme);
   } catch {
-    /* storage unavailable: theme still applies for this visit */
+    /* storage unavailable: the theme still applies for this visit */
   }
 }
 
-if (toggle) {
-  toggle.setAttribute(
-    "aria-label",
-    root.dataset.theme === "light" ? "Switch to dark theme" : "Switch to light theme",
-  );
+labelToggles();
 
+toggles.forEach((toggle) =>
   toggle.addEventListener("click", () => {
-    const next = root.dataset.theme === "light" ? "dark" : "light";
-
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
     if (reduceMotion || !document.startViewTransition) {
       setTheme(next);
       return;
     }
-
     const rect = toggle.getBoundingClientRect();
     const x = rect.left + rect.width / 2;
     const y = rect.top + rect.height / 2;
     const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-
-    const transition = document.startViewTransition(() => setTheme(next));
-    transition.ready.then(() => {
+    document.startViewTransition(() => setTheme(next)).ready.then(() => {
       root.animate(
         { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
         { duration: 650, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" },
       );
     });
-  });
+  }),
+);
+
+/* ---------------------------------------------------------------
+   Local time in Kinniya, for people working across time zones.
+---------------------------------------------------------------- */
+const clockFormat = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Asia/Colombo",
+});
+
+function tick() {
+  const now = clockFormat.format(new Date());
+  document.querySelectorAll<HTMLElement>("[data-clock-time]").forEach((el) => (el.textContent = now));
 }
 
-/* ---------------------------------------------------------------
-   Mobile menu: close after choosing a section.
----------------------------------------------------------------- */
-const menu = document.getElementById("menu");
-document.querySelectorAll<HTMLAnchorElement>("[data-menu-link]").forEach((link) => {
-  link.addEventListener("click", () => menu?.hidePopover?.());
-});
-menu?.addEventListener("toggle", (e) => {
-  const open = (e as ToggleEvent).newState === "open";
-  if (open) lenis?.stop();
-  else lenis?.start();
-});
-
-/* ---------------------------------------------------------------
-   Highlight the nav item for the section in view.
----------------------------------------------------------------- */
-const navLinks = new Map<string, HTMLAnchorElement>();
-document.querySelectorAll<HTMLAnchorElement>(".nav a").forEach((a) => {
-  navLinks.set(a.hash.slice(1), a);
-});
-
-const spy = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      navLinks.forEach((a) => a.removeAttribute("aria-current"));
-      // Certifications, education and community sit between Skills and Writing.
-      const id = entry.target.id;
-      const key = navLinks.has(id)
-        ? id
-        : ["certifications", "education", "community"].includes(id)
-          ? "skills"
-          : null;
-      if (key) navLinks.get(key)?.setAttribute("aria-current", "true");
-    }
-  },
-  { rootMargin: "-45% 0px -50% 0px" },
-);
-document.querySelectorAll("main section[id]").forEach((s) => spy.observe(s));
+tick();
+document.querySelectorAll<HTMLElement>("[data-clock]").forEach((el) => (el.hidden = false));
+setInterval(tick, 30_000);
 
 /* ---------------------------------------------------------------
    Contact form: send in the background, fall back to a normal POST
