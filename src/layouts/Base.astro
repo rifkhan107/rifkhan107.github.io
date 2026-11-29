@@ -1,9 +1,10 @@
 ---
-import "@fontsource-variable/archivo/wdth.css";
-import "@fontsource-variable/martian-mono/index.css";
-import "lenis/dist/lenis.css";
+import "@fontsource-variable/bodoni-moda/opsz.css";
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
 import "../styles/global.css";
-import archivoLatin from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import bodoniLatin from "@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2?url";
+import geistLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import { profile, socials } from "../data/site";
 
 interface Props {
@@ -32,7 +33,7 @@ const personLd = {
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,7 +43,7 @@ const personLd = {
     <link rel="canonical" href={canonical} />
 
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#ffffff" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -58,7 +59,8 @@ const personLd = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@rifkhan107" />
 
-    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodoniLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
 
     <!-- Set the theme before first paint so the page never flashes the wrong colours. -->
     <script is:inline>
@@ -66,10 +68,11 @@ const personLd = {
         var t;
         try { t = localStorage.getItem("theme"); } catch (e) {}
         if (t !== "light" && t !== "dark") {
-          t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+          t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }
         document.documentElement.dataset.theme = t;
         document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#ffffff" : "#000000";
+        document.documentElement.classList.add("js");
       })();
     </script>
 
