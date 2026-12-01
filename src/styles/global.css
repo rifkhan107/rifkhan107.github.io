@@ -318,17 +318,10 @@ h4 {
   height: 76px;
 }
 
-.mark {
-  font-family: var(--display);
-  font-variation-settings: var(--display-settings);
-  font-weight: 800;
-  font-size: 1.75rem;
-  letter-spacing: -0.03em;
-}
-
 .nav {
   display: flex;
   gap: 0.25rem;
+  margin-left: -1rem;
 }
 
 .nav a {
@@ -345,6 +338,9 @@ h4 {
 }
 
 @media (max-width: 520px) {
+  .nav {
+    margin-left: -0.6rem;
+  }
   .nav a {
     padding: 0.6rem 0.6rem;
   }
@@ -398,8 +394,6 @@ h4 {
   margin-top: 2.25rem;
 }
 
-/* The photo sits under a 1-bit ink print of itself; the script turns
-   on a lens (mouse) or a one-time scan (touch) that reveals it. */
 .photo-frame {
   position: relative;
   aspect-ratio: 4 / 5;
@@ -422,14 +416,7 @@ h4 {
   object-position: center 30%;
 }
 
-.photo-ink,
-.photo-scan {
-  display: none;
-}
 
-.photo-ink {
-  image-rendering: pixelated;
-}
 
 .hero-photo figcaption {
   display: grid;
@@ -1245,86 +1232,6 @@ h4 {
 }
 
 /* ------------------------------------------------------------------
-   Ink lens on the hero photo
-------------------------------------------------------------------- */
-@property --lens-r {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-
-@property --scan {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: -8%;
-}
-
-.photo-frame[data-lens="on"] {
-  --mx: 50%;
-  --my: 40%;
-  cursor: crosshair;
-  transition: --lens-r 520ms var(--ease-out);
-}
-
-.photo-frame[data-lens="on"]:hover {
-  --lens-r: 104px;
-}
-
-.photo-frame[data-lens="on"] .photo-ink {
-  display: block;
-  -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--lens-r) - 2px), #000 calc(var(--lens-r) + 10px));
-  mask-image: radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--lens-r) - 2px), #000 calc(var(--lens-r) + 10px));
-}
-
-/* The lens rim. */
-.photo-frame[data-lens="on"]::after {
-  content: "";
-  position: absolute;
-  left: var(--mx);
-  top: var(--my);
-  width: calc(var(--lens-r) * 2 + 8px);
-  aspect-ratio: 1;
-  border: 1.5px solid #000000;
-  border-radius: 50%;
-  translate: -50% -50%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 200ms ease;
-}
-
-.photo-frame[data-lens="on"]:hover::after {
-  opacity: 1;
-}
-
-/* Touch: a scan line develops the print into the photo once. */
-.photo-frame[data-lens="scan"] .photo-ink {
-  display: block;
-  -webkit-mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 6%));
-  mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 6%));
-}
-
-.photo-frame[data-lens="scan"] .photo-scan {
-  display: block;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--scan);
-  height: 2px;
-  background: #000000;
-  box-shadow: 0 0 0 1px #ffffff;
-}
-
-.photo-frame.is-scanning {
-  animation: develop 2400ms var(--ease-in-out) 300ms forwards;
-}
-
-@keyframes develop {
-  to {
-    --scan: 110%;
-  }
-}
-
-/* ------------------------------------------------------------------
    Timeline replay
 ------------------------------------------------------------------- */
 .tl-top {
@@ -1500,5 +1407,495 @@ h4 {
   .log-band,
   .head-bar {
     transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Header search (opens the command palette)
+------------------------------------------------------------------- */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 0.45rem 0 0.85rem;
+  border: 1.5px solid var(--fg);
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.search-btn[hidden] {
+  display: none;
+}
+
+.search-btn:hover {
+  background: var(--tint);
+}
+
+.search-btn kbd,
+.pal-search kbd {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  font-size: 0.72rem;
+}
+
+.menu-label {
+  display: none;
+}
+
+/* On small screens the palette doubles as the menu. */
+@media (max-width: 760px) {
+  .js .nav {
+    display: none;
+  }
+  .js .search-label,
+  .js .search-btn kbd {
+    display: none;
+  }
+  .js .menu-label {
+    display: inline;
+  }
+  .search-btn {
+    padding: 0 0.95rem;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Command palette
+------------------------------------------------------------------- */
+.palette {
+  width: min(680px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(620px, calc(100dvh - 64px));
+  margin: 10vh auto auto;
+  padding: 0;
+  border: 1.5px solid var(--fg);
+  border-radius: 18px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: 10px 10px 0 var(--fg);
+  overflow: hidden;
+  flex-direction: column;
+  opacity: 0;
+  translate: 0 -10px;
+  transition:
+    opacity 200ms ease,
+    translate 260ms var(--ease-out),
+    overlay 260ms allow-discrete,
+    display 260ms allow-discrete;
+}
+
+.palette[open] {
+  display: flex;
+  opacity: 1;
+  translate: 0 0;
+}
+
+@starting-style {
+  .palette[open] {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+
+.palette::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+.pal-search {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1.5px solid var(--fg);
+  font-family: var(--mono);
+}
+
+.pal-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: max(16px, 1rem);
+}
+
+.pal-search input::placeholder {
+  color: var(--fg-3);
+}
+
+.pal-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.4rem 0.6rem 0.75rem;
+}
+
+.pal-group[hidden] {
+  display: none;
+}
+
+.pal-group-name {
+  margin: 0.8rem 0.8rem 0.3rem;
+  color: var(--fg-3);
+  font-size: 0.75rem;
+}
+
+.pal-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.pal-item[hidden] {
+  display: none;
+}
+
+.pal-item[aria-selected="true"] {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.pal-label {
+  min-width: 0;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.pal-meta {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  font-size: 0.75rem;
+  opacity: 0.65;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pal-empty {
+  margin: 1.25rem 0.85rem;
+  color: var(--fg-2);
+}
+
+.pal-foot {
+  display: flex;
+  gap: 1.25rem;
+  padding: 0.7rem 1.25rem;
+  border-top: 1px solid var(--rule);
+  color: var(--fg-3);
+  font-size: 0.75rem;
+}
+
+@media (max-width: 560px) {
+  .palette {
+    margin-top: 16px;
+  }
+  .pal-search > .muted,
+  .pal-foot {
+    display: none;
+  }
+}
+
+.toast {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: 24px;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.8rem;
+  translate: -50% 160%;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    translate 360ms var(--ease-out),
+    opacity 200ms ease;
+}
+
+.toast.is-visible {
+  translate: -50% 0;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette,
+  .toast {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Now
+------------------------------------------------------------------- */
+.now-grid {
+  display: grid;
+  gap: 2.5rem;
+  padding-top: 3.5rem;
+}
+
+@media (min-width: 960px) {
+  .now-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+    align-items: start;
+  }
+}
+
+.now-lead {
+  max-width: 28ch;
+  margin: 1rem 0 1.25rem;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+
+.status {
+  padding: 1.75rem 2rem;
+  border: 1.5px solid var(--fg);
+  background: var(--bg);
+  box-shadow: 10px 10px 0 var(--fg);
+  font-size: 0.95rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.status-head {
+  margin-top: 1.1rem;
+  font-weight: 600;
+}
+
+.status-line {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  padding-left: 1.5rem;
+}
+
+.status-line > span:first-child {
+  color: var(--fg-3);
+}
+
+.status a {
+  text-decoration: underline;
+  text-decoration-color: var(--fg-3);
+  text-underline-offset: 0.2em;
+}
+
+.status a:hover {
+  text-decoration-color: var(--fg);
+}
+
+.status-prompt {
+  margin-top: 1.1rem;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+  background: var(--fg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .caret {
+    animation: blink 1.1s steps(1) infinite;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .status {
+    padding: 1.25rem;
+    font-size: 0.85rem;
+    box-shadow: 6px 6px 0 var(--fg);
+  }
+  .status-line {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 0.75rem;
+  }
+}
+
+/* Space between the stacked sections that follow the hero. */
+.history,
+.repos {
+  margin-top: clamp(5rem, 10vw, 8rem);
+}
+
+/* ------------------------------------------------------------------
+   Repositories
+------------------------------------------------------------------- */
+.repos .section-top {
+  padding-top: 3.5rem;
+}
+
+.repo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.75rem;
+  margin-top: 2.5rem;
+}
+
+.repo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.5rem 1.6rem;
+  border: 1.5px solid var(--fg);
+  background: var(--bg);
+  box-shadow: 6px 6px 0 var(--fg);
+  transition:
+    transform 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+
+.repo:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--fg);
+}
+
+.repo:active {
+  transform: translate(4px, 4px);
+  box-shadow: 2px 2px 0 var(--fg);
+}
+
+.repo-top {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.repo-title {
+  min-width: 0;
+}
+
+.repo-title .mono {
+  font-size: 0.75rem;
+}
+
+.repo h3 {
+  margin-top: 0.2rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* The whole card opens the repo; the article link sits above it. */
+.repo-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.repo-link:focus-visible {
+  outline: none;
+}
+
+.repo:has(.repo-link:focus-visible) {
+  outline: 2px solid var(--fg);
+  outline-offset: 4px;
+}
+
+.repo-stars {
+  flex: none;
+  font-size: 0.8rem;
+}
+
+.repo-desc {
+  flex: 1;
+  color: var(--fg-2);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.repo-article {
+  position: relative;
+  z-index: 1;
+  display: block;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed var(--fg-3);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.repo-article:hover {
+  border-style: solid;
+  border-color: var(--fg);
+}
+
+.repo-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.78rem;
+}
+
+.repo-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--fg);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.swatch-hcl {
+  background: var(--fg);
+}
+
+.swatch-shell {
+  background: repeating-linear-gradient(45deg, var(--fg) 0 2px, var(--bg) 2px 4px);
+}
+
+.swatch-python {
+  background: radial-gradient(var(--fg) 1px, var(--bg) 1.3px) 0 0 / 4px 4px;
+}
+
+.swatch-other {
+  background: linear-gradient(90deg, var(--fg) 50%, var(--bg) 50%);
+}
+
+.repo-legend {
+  margin-top: 1.75rem;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 560px) {
+  .repo-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
