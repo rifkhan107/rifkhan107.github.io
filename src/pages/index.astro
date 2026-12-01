@@ -3,18 +3,19 @@ import type { ImageMetadata } from "astro";
 import { Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import portrait from "../assets/portrait.jpg";
-import { profile, bio, skills, socials } from "../data/site";
+import { profile, bio, skills, socials, experience, now } from "../data/site";
 import { getPosts } from "../data/posts";
+import { getRepos } from "../data/repos";
 import { buildHistory, graphRows, NOW, type Commit, type Lane } from "../data/history";
 
 const posts = await getPosts(6);
 const commits = buildHistory(posts);
+const repoList = await getRepos(posts);
 const rows = graphRows(commits);
 const year = new Date().getFullYear();
 
 const art = import.meta.glob<{ default: ImageMetadata }>("../assets/art/*.png", { eager: true });
 const badgeSrc = (id: string) => art[`../assets/art/badge-${id}.png`]?.default.src;
-const inkSrc = art["../assets/art/portrait-ink.png"].default.src;
 
 // ---- Timeline (desktop) ----
 const T0 = 2019.4;
@@ -41,24 +42,99 @@ const forkPath = (i: number) =>
 const VISIBLE = 12;
 
 const filters = ["all", "main", "certs", "writing", "community"];
+
+// ---- Now ----
+const currentJob = experience.find((j) => j.end === "Now");
+const lastJob = currentJob ? undefined : experience[0];
+const latestPost = posts[0];
+const monthYearLabel = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+
+// ---- Repositories ----
+const langSlug = (l: string) => (["HCL", "Shell", "Python", "HTML"].includes(l) ? l.toLowerCase() : "other");
+const repoLanguages = [...new Set(repoList.map((r) => r.language))];
+const swatchName: Record<string, string> = { hcl: "solid", shell: "stripes", python: "dots", html: "outline", other: "half" };
+
+// ---- Command palette ----
+type PalItem = { label: string; meta: string; href?: string; external?: boolean; action?: string; keywords?: string };
+const palette: { id: string; name: string; items: PalItem[] }[] = [
+  {
+    id: "sections",
+    name: "Sections",
+    items: [
+      { label: "Now", meta: "#now", href: "#now" },
+      { label: "History", meta: "#history", href: "#history" },
+      { label: "Repositories", meta: "#repos", href: "#repos" },
+      { label: "About", meta: "#about", href: "#about" },
+      { label: "Contact", meta: "#contact", href: "#contact" },
+    ],
+  },
+  {
+    id: "roles",
+    name: "Roles",
+    items: commits
+      .filter((c) => c.kind === "job" || c.kind === "edu")
+      .map((c) => ({
+        label: c.kind === "edu" ? c.title.replace("init: ", "") : `${c.title}, ${c.sub.split(",")[0]}`,
+        meta: c.date,
+        href: `#c-${c.id}`,
+        keywords: c.sub,
+      })),
+  },
+  {
+    id: "certs",
+    name: "Certifications",
+    items: commits
+      .filter((c) => c.lane === "certs")
+      .map((c) => ({ label: c.title, meta: c.date, href: `#c-${c.id}`, keywords: c.sub })),
+  },
+  {
+    id: "articles",
+    name: "Articles",
+    items: posts.map((p) => ({ label: p.title, meta: monthYearLabel(p.date), href: p.url, external: true, keywords: "dev.to article" })),
+  },
+  {
+    id: "repos",
+    name: "Repositories",
+    items: repoList.map((r) => ({ label: r.name, meta: r.language, href: r.url, external: true, keywords: `github repo ${r.description}` })),
+  },
+  {
+    id: "actions",
+    name: "Actions",
+    items: [
+      { label: "Copy email address", meta: profile.email, action: "copy-email", keywords: "contact mail" },
+      { label: "Switch theme", meta: "light or dark", action: "theme", keywords: "dark light mode" },
+    ],
+  },
+];
+const searchText = (it: PalItem, group: string) =>
+  `${it.label} ${it.meta} ${group} ${it.keywords ?? ""}`.toLowerCase();
 ---
 
 <Base>
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header wrap">
-    <a class="mark" href="#top" aria-label={`${profile.name}, back to top`}>MR</a>
     <nav aria-label="Sections">
       <ul class="nav">
+        <li><a href="#now">Now</a></li>
         <li><a href="#history">History</a></li>
+        <li><a href="#repos">Repos</a></li>
         <li><a href="#about">About</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
+    <div class="header-actions">
+    <button class="search-btn" type="button" data-pal-open aria-keyshortcuts="Control+K Meta+K" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></g></svg>
+      <span class="search-label">Search</span><span class="menu-label">Menu</span>
+      <kbd class="mono" data-pal-kbd>Ctrl K</kbd>
+    </button>
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
       <svg class="i-dark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>
       <svg class="i-light" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></g></svg>
     </button>
+    </div>
   </header>
 
   <main id="main">
@@ -80,7 +156,7 @@ const filters = ["all", "main", "certs", "writing", "community"];
         </div>
       </div>
       <figure class="hero-photo">
-        <div class="photo-frame" data-lens>
+        <div class="photo-frame">
         <Picture
           src={portrait}
           formats={["avif", "webp"]}
@@ -90,14 +166,45 @@ const filters = ["all", "main", "certs", "writing", "community"];
           loading="eager"
           fetchpriority="high"
         />
-          <img class="photo-ink" src={inkSrc} alt="" width="400" height="569" decoding="async" aria-hidden="true" />
-          <span class="photo-scan" aria-hidden="true"></span>
         </div>
         <figcaption class="mono">
           <span>{profile.location}<span class="clock" data-clock hidden>, <time data-clock-time>--:--</time> local time</span></span>
-          <span class="lens-hint" data-lens-hint hidden>Hover the print to see the photo.</span>
         </figcaption>
       </figure>
+    </section>
+
+    <!-- ============ Now ============ -->
+    <section class="now wrap ruled" id="now" aria-labelledby="now-title" tabindex="-1">
+      <div class="now-grid">
+        <div>
+          <h2 class="h2" id="now-title">Now</h2>
+          <p class="now-lead">What I'm working on, written the way I'd check a repo.</p>
+          <p class="mono muted">Updated {now.updated}</p>
+        </div>
+        <div class="status mono">
+          <p class="muted">$ git status</p>
+          <p>On branch <span class="ref ref-solid ref-small">main</span></p>
+          {currentJob && <p>Working as {currentJob.title} at {currentJob.company}.</p>}
+          {lastJob && <p class="muted">Last merged: {lastJob.company}, {lastJob.end}.</p>}
+          {!currentJob && (
+            <>
+              <p class="status-head">Changes to be committed:</p>
+              <p class="status-line"><span>new role:</span><span>{now.nextRole || "details coming soon"}</span></p>
+            </>
+          )}
+          {(now.studying.text || latestPost) && <p class="status-head">Changes not staged for commit:</p>}
+          {now.studying.text && (
+            <p class="status-line"><span>studying:</span>{now.studying.href ? <a href={now.studying.href} target="_blank" rel="noopener noreferrer">{now.studying.text}</a> : <span>{now.studying.text}</span>}</p>
+          )}
+          {latestPost && (
+            <p class="status-line"><span>writing:</span><a href={latestPost.url} target="_blank" rel="noopener noreferrer">{latestPost.title}</a></p>
+          )}
+          {(now.learning || now.openTo) && <p class="status-head">Untracked:</p>}
+          {now.learning && <p class="status-line"><span>learning:</span><span>{now.learning}</span></p>}
+          {now.openTo && <p class="status-line"><span>open to:</span><span>{now.openTo}</span></p>}
+          <p class="muted status-prompt">$ <span class="caret" aria-hidden="true"></span></p>
+        </div>
+      </div>
     </section>
 
     <!-- ============ History ============ -->
@@ -199,7 +306,7 @@ const filters = ["all", "main", "certs", "writing", "community"];
         {rows.map(({ commit: c, lanes }, i) => {
           const fork = lanes.find((l) => l.fork);
           return (
-            <li class={`row${c.lane === "main" ? " row-main" : ""}`} data-lane={c.lane} data-older={i >= VISIBLE ? "" : undefined} data-head={`${c.date}: ${c.title}`}>
+            <li id={`c-${c.id}`} tabindex="-1" class={`row${c.lane === "main" ? " row-main" : ""}`} data-lane={c.lane} data-older={i >= VISIBLE ? "" : undefined} data-head={`${c.date}: ${c.title}`}>
               <div class="graph" aria-hidden="true">
                 {lanes.map((l) => (
                   <span class="lane">
@@ -247,6 +354,41 @@ const filters = ["all", "main", "certs", "writing", "community"];
       </div>
     </section>
 
+    <!-- ============ Repositories ============ -->
+    <section class="repos wrap ruled" id="repos" aria-labelledby="repos-title" tabindex="-1">
+      <div class="section-top">
+        <div>
+          <h2 class="h2" id="repos-title">Repositories</h2>
+          <p class="mono muted">Public work on github.com/rifkhan107</p>
+        </div>
+        <a class="btn" href="https://github.com/rifkhan107?tab=repositories" target="_blank" rel="noopener noreferrer">All repositories on GitHub</a>
+      </div>
+      <ul class="repo-grid">
+        {repoList.map((r) => (
+          <li class="repo">
+            <div class="repo-top">
+              <div class="repo-title">
+                <p class="mono muted">rifkhan107 /</p>
+                <h3><a class="repo-link" href={r.url} target="_blank" rel="noopener noreferrer">{r.name}</a></h3>
+              </div>
+              {r.stars !== null && <span class="mono repo-stars" aria-label={`${r.stars} stars`}>★ {r.stars}</span>}
+            </div>
+            <p class="repo-desc">{r.description}</p>
+            {r.articleUrl && (
+              <a class="repo-article" href={r.articleUrl} target="_blank" rel="noopener noreferrer"><span class="mono muted">written up in </span>{r.articleTitle}</a>
+            )}
+            <div class="repo-foot mono">
+              <span class="repo-lang"><span class={`swatch swatch-${langSlug(r.language)}`} aria-hidden="true"></span>{r.language}</span>
+              {r.pushed && <span class="muted">pushed {monthYearLabel(r.pushed)}</span>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="mono muted repo-legend">
+        Patterns stand in for language colours: {repoLanguages.map((l, i) => `${swatchName[langSlug(l)]} ${l}${i < repoLanguages.length - 1 ? ", " : "."}`).join("")}
+      </p>
+    </section>
+
     <!-- ============ About ============ -->
     <section class="about wrap" id="about" aria-labelledby="about-title">
       <h2 class="h2" id="about-title">About</h2>
@@ -292,6 +434,51 @@ const filters = ["all", "main", "certs", "writing", "community"];
       </div>
     </section>
   </main>
+
+  <dialog class="palette" data-palette aria-label="Go to">
+    <div class="pal-search">
+      <span class="mono muted" aria-hidden="true">$ git checkout</span>
+      <input
+        type="text"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="pal-list"
+        aria-autocomplete="list"
+        aria-label="Search sections, roles, certifications, articles and repositories"
+        placeholder="type to search"
+        autocomplete="off"
+        spellcheck="false"
+        data-pal-input
+      />
+      <kbd class="mono">esc</kbd>
+    </div>
+    <div class="pal-list" id="pal-list" role="listbox" aria-label="Results" data-pal-list>
+      {palette.map((g) => (
+        <div class="pal-group" role="group" aria-labelledby={`pal-g-${g.id}`} data-pal-group>
+          <p class="pal-group-name mono" id={`pal-g-${g.id}`}>{g.name}</p>
+          {g.items.map((it, i) => (
+            <div
+              class="pal-item"
+              role="option"
+              id={`pal-${g.id}-${i}`}
+              aria-selected="false"
+              data-search={searchText(it, g.name)}
+              data-href={it.href}
+              data-external={it.external ? "" : undefined}
+              data-action={it.action}
+            >
+              <span class="pal-label">{it.label}</span>
+              <span class="pal-meta mono">{it.meta}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+      <p class="pal-empty" data-pal-empty hidden>No match. Try a company, a tool or a year.</p>
+    </div>
+    <div class="pal-foot mono" aria-hidden="true"><span>↑ ↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </dialog>
+
+  <div class="toast mono" role="status" aria-live="polite" data-toast></div>
 
   <div class="head-bar" aria-hidden="true" data-head-bar>
     <span class="ref ref-solid ref-small">HEAD</span>
