@@ -1,6 +1,6 @@
 # rifkhan107.github.io
 
-Personal portfolio of Mohamed Rifkhan, DevOps engineer. Live at https://rifkhan.space/.
+Personal portfolio of Mohamed Rifkhan, DevOps engineer. Live at https://rifkhan.com/.
 
 Built with [Astro](https://astro.build) as a static site. Black and white only. The career
 history is drawn as a git graph: roles on `main`, with certifications, articles and community
