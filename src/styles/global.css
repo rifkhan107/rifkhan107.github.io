@@ -398,17 +398,42 @@ h4 {
   margin-top: 2.25rem;
 }
 
-.hero-photo img {
-  width: 100%;
+/* The photo sits under a 1-bit ink print of itself; the script turns
+   on a lens (mouse) or a one-time scan (touch) that reveals it. */
+.photo-frame {
+  position: relative;
   aspect-ratio: 4 / 5;
-  height: auto;
-  object-fit: cover;
-  object-position: center 30%;
+  overflow: hidden;
   border: 1.5px solid var(--fg);
+  background: #ffffff;
   box-shadow: 10px 10px 0 var(--fg);
 }
 
+.photo-frame picture,
+.photo-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.photo-frame img {
+  object-fit: cover;
+  object-position: center 30%;
+}
+
+.photo-ink,
+.photo-scan {
+  display: none;
+}
+
+.photo-ink {
+  image-rendering: pixelated;
+}
+
 .hero-photo figcaption {
+  display: grid;
+  gap: 0.2rem;
   margin-top: 1.4rem;
   color: var(--fg-3);
 }
@@ -418,7 +443,7 @@ h4 {
     order: -1;
     max-width: 420px;
   }
-  .hero-photo img {
+  .photo-frame {
     box-shadow: 6px 6px 0 var(--fg);
   }
 }
@@ -742,8 +767,14 @@ h4 {
   margin-top: 3.5rem;
 }
 
-.log {
+.log-wrap {
+  position: relative;
   margin-top: 1.25rem;
+}
+
+.log {
+  position: relative;
+  z-index: 1;
   border-top: 1px solid var(--rule);
 }
 
@@ -1211,4 +1242,263 @@ h4 {
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* ------------------------------------------------------------------
+   Ink lens on the hero photo
+------------------------------------------------------------------- */
+@property --lens-r {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+@property --scan {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: -8%;
+}
+
+.photo-frame[data-lens="on"] {
+  --mx: 50%;
+  --my: 40%;
+  cursor: crosshair;
+  transition: --lens-r 520ms var(--ease-out);
+}
+
+.photo-frame[data-lens="on"]:hover {
+  --lens-r: 104px;
+}
+
+.photo-frame[data-lens="on"] .photo-ink {
+  display: block;
+  -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--lens-r) - 2px), #000 calc(var(--lens-r) + 10px));
+  mask-image: radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--lens-r) - 2px), #000 calc(var(--lens-r) + 10px));
+}
+
+/* The lens rim. */
+.photo-frame[data-lens="on"]::after {
+  content: "";
+  position: absolute;
+  left: var(--mx);
+  top: var(--my);
+  width: calc(var(--lens-r) * 2 + 8px);
+  aspect-ratio: 1;
+  border: 1.5px solid #000000;
+  border-radius: 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.photo-frame[data-lens="on"]:hover::after {
+  opacity: 1;
+}
+
+/* Touch: a scan line develops the print into the photo once. */
+.photo-frame[data-lens="scan"] .photo-ink {
+  display: block;
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 6%));
+  mask-image: linear-gradient(to bottom, transparent var(--scan), #000 calc(var(--scan) + 6%));
+}
+
+.photo-frame[data-lens="scan"] .photo-scan {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--scan);
+  height: 2px;
+  background: #000000;
+  box-shadow: 0 0 0 1px #ffffff;
+}
+
+.photo-frame.is-scanning {
+  animation: develop 2400ms var(--ease-in-out) 300ms forwards;
+}
+
+@keyframes develop {
+  to {
+    --scan: 110%;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Timeline replay
+------------------------------------------------------------------- */
+.tl-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.btn-small {
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0 1rem;
+  font-size: 0.875rem;
+  box-shadow: 3px 3px 0 var(--fg);
+}
+
+.btn-small:hover {
+  box-shadow: 4px 4px 0 var(--fg);
+}
+
+.i-stop,
+[data-playing] .i-play {
+  display: none;
+}
+
+[data-playing] .i-stop {
+  display: block;
+}
+
+.tl-body {
+  position: relative;
+}
+
+.tl-play {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 128px;
+  right: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+[data-playing] .tl-play {
+  opacity: 1;
+}
+
+.tl-head {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 100%;
+  will-change: transform;
+}
+
+.tl-head::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 1.6rem;
+  bottom: 0;
+  width: 2px;
+  background: var(--fg);
+}
+
+.tl-head-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% 0;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.7rem;
+}
+
+/* ------------------------------------------------------------------
+   HEAD follows the reader down the log
+------------------------------------------------------------------- */
+.log-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0;
+  background: var(--tint);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 420ms var(--ease-out),
+    height 420ms var(--ease-out),
+    opacity 240ms ease;
+}
+
+.row .ref-small {
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.row.is-head .ref-small {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.row.is-head .dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border: 1.5px solid var(--fg);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .row.is-head .dot::after {
+    animation: ping 1600ms var(--ease-out) infinite;
+  }
+}
+
+@keyframes ping {
+  from {
+    opacity: 1;
+    scale: 0.6;
+  }
+  to {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+
+.head-bar {
+  position: fixed;
+  z-index: 40;
+  top: 12px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: min(640px, calc(100vw - 32px));
+  padding: 0.4rem 1rem 0.4rem 0.4rem;
+  border: 1.5px solid var(--fg);
+  border-radius: 999px;
+  background: var(--bg);
+  box-shadow: 4px 4px 0 var(--fg);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  translate: -50% -160%;
+  opacity: 0;
+  transition:
+    translate 420ms var(--ease-out),
+    opacity 200ms ease;
+}
+
+.head-bar.is-visible {
+  translate: -50% 0;
+  opacity: 1;
+}
+
+.head-bar-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .log-band,
+  .head-bar {
+    transition: none;
+  }
 }
