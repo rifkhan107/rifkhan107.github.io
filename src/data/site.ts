@@ -207,3 +207,65 @@ export const certifications: Cert[] = [
   },
   { title: "WSO2 API Manager Practitioner", issuer: "WSO2", issued: "2021", mark: "WSO2" },
 ];
+
+// ---------------------------------------------------------------
+// "Now" section, shown as git status. Edit freely; leave a value
+// empty ("") to hide that line.
+// ---------------------------------------------------------------
+export const now = {
+  updated: "Dec 2026",
+  // Shown under "Changes to be committed". Fill in when you can share it.
+  nextRole: "",
+  studying: { text: "CKAD, practising in ckad2026", href: "https://github.com/rifkhan107/ckad2026" },
+  learning: "",
+  openTo: "",
+};
+
+// ---------------------------------------------------------------
+// Repositories. Stars, language and last push come from GitHub at
+// build time. The description here is shown on the card (GitHub's is
+// used only if this one is empty). `article` matches the start of the
+// title of a dev.to post written from the repo.
+// ---------------------------------------------------------------
+export interface RepoEntry {
+  name: string;
+  description: string;
+  language: string;
+  article?: string;
+}
+
+export const repos: RepoEntry[] = [
+  {
+    name: "mlops-inference-comparison",
+    description: "Serving the same ML model on AWS Lambda, ECS and EKS, measured side by side.",
+    language: "Python",
+    article: "Deploying ML Models to Production",
+  },
+  {
+    name: "aws-batch-processing-containers",
+    description: "Terraform for containerised, event-driven batch jobs on AWS.",
+    language: "HCL",
+    article: "Event-Driven Batch Processing",
+  },
+  {
+    name: "ckad2026",
+    description: "Hands-on Kubernetes practice for the CKAD exam.",
+    language: "Shell",
+  },
+  {
+    name: "nestify-terraform-infra",
+    description: "Terraform infrastructure for a NestJS service on Amazon ECS.",
+    language: "HCL",
+    article: "Deploying a NestJS Application",
+  },
+  {
+    name: "java-app-aws-github-actions",
+    description: "Spring Boot on Amazon EKS, provisioned with Terraform, images in ECR, shipped by GitHub Actions.",
+    language: "HCL",
+  },
+  {
+    name: "devsecops-react-app",
+    description: "A React app wired into a DevSecOps pipeline.",
+    language: "HTML",
+  },
+];
