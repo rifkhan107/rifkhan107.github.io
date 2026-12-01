@@ -34,9 +34,9 @@ function atkinson(gray, w, h) {
   return out;
 }
 
-async function dither(input, file, size, tune = (s) => s) {
+async function dither(input, file, size, tune = (s) => s, height = size) {
   const { data, info } = await tune(
-    sharp(input).flatten({ background: "#ffffff" }).resize(size, size, { fit: "cover" }).grayscale(),
+    sharp(input).flatten({ background: "#ffffff" }).resize(size, height, { fit: "cover" }).grayscale(),
   )
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -47,10 +47,11 @@ async function dither(input, file, size, tune = (s) => s) {
   console.log("wrote", file);
 }
 
-// Portrait: lift the busy background, deepen the subject, then dither.
-await dither("src/assets/avatar.jpg", "portrait.png", 520, (s) =>
-  s.normalise().linear(1.35, -38).gamma(1.15),
-);
+// Hero portrait as an ink print, at the width it is shown (400 CSS px) so
+// each dot maps to a whole pixel. Same aspect as the photo, so the two layers line up.
+await dither("src/assets/portrait.jpg", "portrait-ink.png", 400, (s) =>
+  s.normalise().linear(1, 38),
+569);
 
 if (badgeDir) {
   for (const id of BADGES) {

@@ -41,9 +41,10 @@ export const NOW = now.getFullYear() + (now.getMonth() + 0.5) / 12;
 export function buildHistory(posts: Post[]): Commit[] {
   const commits: Commit[] = [];
 
+  const point = (label: string) => monthYear(label) ?? Number(label);
   experience.forEach((job, i) => {
-    const from = Number(job.start);
-    const to = job.end === "Now" ? NOW : Number(job.end);
+    const from = point(job.start);
+    const to = job.end === "Now" ? NOW : point(job.end);
     commits.push({
       id: `job-${i}`,
       lane: "main",
