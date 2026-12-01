@@ -19,17 +19,9 @@ export const profile = {
 
 export const bio = [
   "I'm Rifkhan, a DevOps engineer from Kinniya on the east coast of Sri Lanka.",
-  "I started in 2021 as a trainee at hSenid Mobile, writing Jenkins pipelines and learning Docker. Since then I've run Azure and AKS at Tech Venturas, AWS at Ceylon Solutions, and now I look after cloud infrastructure for Care Systems, a US healthcare workforce company, from home.",
+  "I started in 2021 as a trainee at hSenid Mobile, writing Jenkins pipelines and learning Docker. Since then I've run Azure and AKS at Tech Venturas, AWS at Ceylon Solutions, and cloud infrastructure for Care Systems, a US healthcare workforce company.",
   "Most days that means Terraform, Kubernetes and CI/CD. Outside work I'm an AWS Community Builder, I write up what I build on dev.to, and I keep my security skills sharp on TryHackMe.",
 ];
-
-// Short lines shown next to each section on the home screen.
-export const blurbs = {
-  about: "DevOps engineer from Kinniya, Sri Lanka, working remotely for a US healthcare company.",
-  experience: "Four roles since 2021, from Jenkins trainee to running AWS, Azure and Kubernetes for production teams.",
-  certifications: "CKA, AWS Solutions Architect, Terraform Associate and eight more. Most are verifiable on Credly.",
-  writing: "Hands-on articles about EKS, ECS, Terraform and serverless, written as an AWS Community Builder.",
-};
 
 // Text that runs around the ring on the home screen.
 export const ring = [
@@ -55,18 +47,20 @@ export interface Job {
   points: string[];
 }
 
+// Newest first. To add a new role, put it at the top with end: "Now".
+// start and end take a year ("2024") or a month and year ("Jul 2026").
 export const experience: Job[] = [
   {
     title: "DevOps Engineer",
     company: "Care Systems, Inc.",
     start: "2024",
-    end: "Now",
+    end: "Jul 2026",
     location: "United States, remote",
     points: [
-      "Manage and scale cloud infrastructure for healthcare workforce management products.",
-      "Build and maintain CI/CD pipelines for reliable, automated releases.",
-      "Provision infrastructure as code with Terraform.",
-      "Strengthen security, monitoring and compliance across cloud environments.",
+      "Managed and scaled cloud infrastructure for healthcare workforce management products.",
+      "Built and maintained CI/CD pipelines for reliable, automated releases.",
+      "Provisioned infrastructure as code with Terraform.",
+      "Strengthened security, monitoring and compliance across cloud environments.",
     ],
   },
   {
