@@ -7,6 +7,9 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 ---------------------------------------------------------------- */
 const history = document.querySelector<HTMLElement>("#history");
 
+// Lets the command palette open a commit in the timeline and unfold the log.
+const historyApi = { select: (_id: string) => {}, expand: () => {} };
+
 if (history) {
   const points = history.querySelectorAll<HTMLButtonElement>("[data-commit]");
   const details = history.querySelectorAll<HTMLElement>("[data-detail]");
@@ -15,6 +18,8 @@ if (history) {
     points.forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.commit === id)));
     details.forEach((d) => (d.hidden = d.dataset.detail !== id));
   };
+  historyApi.select = select;
+  historyApi.expand = () => expandLog();
 
   points.forEach((point) =>
     point.addEventListener("click", () => {
@@ -182,44 +187,136 @@ if (history) {
 }
 
 /* ---------------------------------------------------------------
-   Ink lens: the hero photo is printed in 1-bit dots. A lens under
-   the mouse shows the real photo; on touch a scan line develops it.
+   Command palette: Ctrl/⌘ K, or the header button. Type to filter
+   sections, roles, certifications, articles and repositories.
 ---------------------------------------------------------------- */
-const frame = document.querySelector<HTMLElement>("[data-lens]");
+const palette = document.querySelector<HTMLDialogElement>("[data-palette]");
+const toastEl = document.querySelector<HTMLElement>("[data-toast]");
+let toastTimer = 0;
 
-if (frame && !reduceMotion) {
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    frame.dataset.lens = "on";
-    const hint = document.querySelector<HTMLElement>("[data-lens-hint]");
-    if (hint) hint.hidden = false;
+function toast(message: string) {
+  if (!toastEl) return;
+  toastEl.textContent = message;
+  toastEl.classList.add("is-visible");
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toastEl.classList.remove("is-visible"), 2200);
+}
 
-    let raf = 0;
-    let px = 0;
-    let py = 0;
-    frame.addEventListener("pointermove", (e) => {
-      const r = frame.getBoundingClientRect();
-      px = e.clientX - r.left;
-      py = e.clientY - r.top;
-      if (!raf) {
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          frame.style.setProperty("--mx", `${px}px`);
-          frame.style.setProperty("--my", `${py}px`);
-        });
-      }
-    });
-  } else {
-    frame.dataset.lens = "scan";
-    const seen = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        frame.classList.add("is-scanning");
-        seen.disconnect();
-      },
-      { threshold: 0.6 },
-    );
-    seen.observe(frame);
+if (palette) {
+  const input = palette.querySelector<HTMLInputElement>("[data-pal-input]")!;
+  const items = [...palette.querySelectorAll<HTMLElement>(".pal-item")];
+  const groups = [...palette.querySelectorAll<HTMLElement>("[data-pal-group]")];
+  const empty = palette.querySelector<HTMLElement>("[data-pal-empty]");
+  const email = document.querySelector<HTMLAnchorElement>('a[href^="mailto:"]')?.href.replace("mailto:", "") ?? "";
+  let visible = items;
+  let active = 0;
+
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+    document.querySelectorAll("[data-pal-kbd]").forEach((k) => (k.textContent = "⌘K"));
   }
+
+  const setActive = (i: number) => {
+    visible[active]?.setAttribute("aria-selected", "false");
+    active = Math.max(0, Math.min(i, visible.length - 1));
+    const el = visible[active];
+    if (el) {
+      el.setAttribute("aria-selected", "true");
+      input.setAttribute("aria-activedescendant", el.id);
+      el.scrollIntoView({ block: "nearest" });
+    } else {
+      input.removeAttribute("aria-activedescendant");
+    }
+  };
+
+  const render = () => {
+    const q = input.value.trim().toLowerCase();
+    items.forEach((it) => it.setAttribute("aria-selected", "false"));
+    visible = [];
+    for (const it of items) {
+      const match = !q || q.split(/\s+/).every((word) => it.dataset.search!.includes(word));
+      it.hidden = !match;
+      if (match) visible.push(it);
+    }
+    groups.forEach((g) => (g.hidden = !g.querySelector(".pal-item:not([hidden])")));
+    if (empty) empty.hidden = visible.length > 0;
+    active = 0;
+    setActive(0);
+  };
+
+  const open = () => {
+    if (palette.open) return;
+    input.value = "";
+    render();
+    palette.showModal();
+    input.focus();
+  };
+
+  const goTo = (hash: string) => {
+    const target = document.querySelector<HTMLElement>(hash);
+    if (!target) return;
+    if (target.matches(".row[data-older]")) historyApi.expand();
+    if (target.matches(".row")) historyApi.select(target.id.slice(2));
+    target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: target.matches(".row") ? "center" : "start" });
+    target.focus({ preventScroll: true });
+    window.history.replaceState(null, "", hash);
+  };
+
+  const run = (el: HTMLElement) => {
+    const { action, href } = el.dataset;
+    palette.close();
+    if (action === "copy-email") {
+      navigator.clipboard?.writeText(email).then(
+        () => toast("Email address copied"),
+        () => toast(email),
+      );
+    } else if (action === "theme") {
+      document.querySelector<HTMLButtonElement>("[data-theme-toggle]")?.click();
+    } else if (href && el.dataset.external !== undefined) {
+      window.open(href, "_blank", "noopener");
+    } else if (href) {
+      goTo(href);
+    }
+  };
+
+  input.addEventListener("input", render);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive(active + 1);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive(active - 1);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      if (visible[active]) run(visible[active]);
+    }
+  });
+
+  items.forEach((it) => {
+    it.addEventListener("click", () => run(it));
+    it.addEventListener("pointermove", () => {
+      const i = visible.indexOf(it);
+      if (i >= 0 && i !== active) setActive(i);
+    });
+  });
+
+  // A click on the backdrop lands on the dialog itself.
+  palette.addEventListener("click", (e) => {
+    if (e.target === palette) palette.close();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (palette.open) palette.close();
+      else open();
+    }
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-pal-open]").forEach((b) => {
+    b.hidden = false;
+    b.addEventListener("click", open);
+  });
 }
 
 /* ---------------------------------------------------------------

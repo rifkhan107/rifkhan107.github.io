@@ -47,12 +47,6 @@ async function dither(input, file, size, tune = (s) => s, height = size) {
   console.log("wrote", file);
 }
 
-// Hero portrait as an ink print, at the width it is shown (400 CSS px) so
-// each dot maps to a whole pixel. Same aspect as the photo, so the two layers line up.
-await dither("src/assets/portrait.jpg", "portrait-ink.png", 400, (s) =>
-  s.normalise().linear(1, 38),
-569);
-
 if (badgeDir) {
   for (const id of BADGES) {
     await dither(join(badgeDir, `${id}.img`), `badge-${id}.png`, 260, (s) => s.normalise().linear(1.15, -10));
