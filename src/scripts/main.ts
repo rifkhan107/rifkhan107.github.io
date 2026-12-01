@@ -11,13 +11,97 @@ if (history) {
   const points = history.querySelectorAll<HTMLButtonElement>("[data-commit]");
   const details = history.querySelectorAll<HTMLElement>("[data-detail]");
 
+  const select = (id: string) => {
+    points.forEach((p) => p.setAttribute("aria-pressed", String(p.dataset.commit === id)));
+    details.forEach((d) => (d.hidden = d.dataset.detail !== id));
+  };
+
   points.forEach((point) =>
     point.addEventListener("click", () => {
-      const id = point.dataset.commit;
-      points.forEach((p) => p.setAttribute("aria-pressed", String(p === point)));
-      details.forEach((d) => (d.hidden = d.dataset.detail !== id));
+      stopReplay();
+      select(point.dataset.commit!);
     }),
   );
+
+  /* Replay: a playhead sweeps from 2019 to now. Bars grow and dots pop
+     as it passes, and the card shows each commit in turn. */
+  const timeline = history.querySelector<HTMLElement>("[data-timeline]");
+  const replay = history.querySelector<HTMLButtonElement>("[data-replay]");
+  const replayLabel = replay?.querySelector<HTMLElement>("[data-replay-label]");
+  const playhead = timeline?.querySelector<HTMLElement>(".tl-head");
+  const DURATION = 9000;
+  let running: Animation[] = [];
+  let timers: number[] = [];
+  let lastSelected = "";
+
+  function stopReplay() {
+    if (!timeline || timeline.dataset.playing === undefined) return;
+    running.forEach((a) => a.cancel());
+    timers.forEach((t) => clearTimeout(t));
+    running = [];
+    timers = [];
+    delete timeline.dataset.playing;
+    if (replayLabel) replayLabel.textContent = "Replay history";
+  }
+
+  function playReplay() {
+    if (!timeline || !playhead) return;
+    timeline.dataset.playing = "";
+    if (replayLabel) replayLabel.textContent = "Stop";
+    lastSelected = history!.querySelector<HTMLElement>("[data-detail]:not([hidden])")?.dataset.detail ?? "";
+
+    running.push(
+      playhead.animate([{ transform: "translateX(0)" }, { transform: `translateX(${playhead.parentElement!.clientWidth}px)` }], {
+        duration: DURATION,
+        easing: "linear",
+        fill: "forwards",
+      }),
+    );
+
+    const events = [...points]
+      .map((el) => ({ el, from: Number(el.dataset.from), to: el.dataset.to ? Number(el.dataset.to) : null }))
+      .sort((a, b) => a.from - b.from);
+
+    for (const { el, from, to } of events) {
+      const delay = from * DURATION;
+      if (to !== null) {
+        running.push(
+          el.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], {
+            duration: Math.max(240, (to - from) * DURATION),
+            delay,
+            easing: "linear",
+            fill: "backwards",
+          }),
+        );
+      } else {
+        running.push(
+          el.animate(
+            [
+              { transform: "scale(0)", opacity: 0 },
+              { transform: "scale(1.8)", opacity: 1, offset: 0.5 },
+              { transform: "scale(1)", opacity: 1 },
+            ],
+            { duration: 560, delay, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)", fill: "backwards" },
+          ),
+        );
+      }
+      timers.push(window.setTimeout(() => select(el.dataset.commit!), delay));
+    }
+
+    timers.push(
+      window.setTimeout(() => {
+        stopReplay();
+        if (lastSelected) select(lastSelected);
+      }, DURATION + 600),
+    );
+  }
+
+  if (timeline && replay && !reduceMotion) {
+    replay.hidden = false;
+    replay.addEventListener("click", () =>
+      timeline.dataset.playing === undefined ? playReplay() : stopReplay(),
+    );
+  }
 
   const filterButtons = history.querySelectorAll<HTMLButtonElement>("[data-filter]");
   filterButtons.forEach((button) =>
@@ -44,6 +128,97 @@ if (history) {
     log.dataset.collapsed = "";
     more.hidden = false;
     more.addEventListener("click", expandLog);
+  }
+
+  /* HEAD follows the reader: the row crossing the middle of the screen is
+     checked out, a band slides to it and a bar pinned to the top names it. */
+  const band = history.querySelector<HTMLElement>("[data-log-band]");
+  const bar = document.querySelector<HTMLElement>("[data-head-bar]");
+  const barText = bar?.querySelector<HTMLElement>("[data-head-text]");
+  let headRow: HTMLElement | null = null;
+
+  const placeBand = () => {
+    if (!band || !headRow) return;
+    band.style.transform = `translateY(${headRow.offsetTop}px)`;
+    band.style.height = `${headRow.offsetHeight}px`;
+    band.style.opacity = "1";
+  };
+
+  const checkout = (row: HTMLElement) => {
+    if (row === headRow) return;
+    headRow?.classList.remove("is-head");
+    row.classList.add("is-head");
+    headRow = row;
+    placeBand();
+    if (barText) {
+      barText.textContent = row.dataset.head ?? "";
+      if (!reduceMotion) {
+        barText.animate(
+          [
+            { opacity: 0, transform: "translateY(6px)" },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 220, easing: "ease-out" },
+        );
+      }
+    }
+  };
+
+  if (log) {
+    const middle = { rootMargin: "-45% 0px -54% 0px" };
+    const rowWatcher = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) checkout(e.target as HTMLElement);
+    }, middle);
+    log.querySelectorAll<HTMLElement>(".row").forEach((r) => rowWatcher.observe(r));
+
+    new IntersectionObserver(([e]) => bar?.classList.toggle("is-visible", e.isIntersecting), middle).observe(
+      log.parentElement ?? log,
+    );
+
+    // Opening a role, or resizing, changes row heights.
+    log.addEventListener("toggle", placeBand, true);
+    window.addEventListener("resize", placeBand);
+  }
+}
+
+/* ---------------------------------------------------------------
+   Ink lens: the hero photo is printed in 1-bit dots. A lens under
+   the mouse shows the real photo; on touch a scan line develops it.
+---------------------------------------------------------------- */
+const frame = document.querySelector<HTMLElement>("[data-lens]");
+
+if (frame && !reduceMotion) {
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    frame.dataset.lens = "on";
+    const hint = document.querySelector<HTMLElement>("[data-lens-hint]");
+    if (hint) hint.hidden = false;
+
+    let raf = 0;
+    let px = 0;
+    let py = 0;
+    frame.addEventListener("pointermove", (e) => {
+      const r = frame.getBoundingClientRect();
+      px = e.clientX - r.left;
+      py = e.clientY - r.top;
+      if (!raf) {
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          frame.style.setProperty("--mx", `${px}px`);
+          frame.style.setProperty("--my", `${py}px`);
+        });
+      }
+    });
+  } else {
+    frame.dataset.lens = "scan";
+    const seen = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        frame.classList.add("is-scanning");
+        seen.disconnect();
+      },
+      { threshold: 0.6 },
+    );
+    seen.observe(frame);
   }
 }
 
