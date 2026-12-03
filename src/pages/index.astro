@@ -6,7 +6,6 @@ import portrait from "../assets/portrait.jpg";
 import { profile, bio, skills, socials, experience, now } from "../data/site";
 import { getPosts } from "../data/posts";
 import { getRepos } from "../data/repos";
-import Scenes from "../components/Scenes.astro";
 import { buildHistory, graphRows, NOW, type Commit, type Lane } from "../data/history";
 
 const posts = await getPosts(6);
@@ -175,13 +174,13 @@ const searchText = (it: PalItem, group: string) =>
     </section>
 
     <!-- ============ Scenes ============ -->
-    <section class="scene-band wrap ruled" aria-label="A small DevOps scene">
+    <section class="scene-band wrap ruled" aria-label="A small DevOps scene" data-scene-band>
       <div class="band-inner">
         <div class="band-label">
           <p class="mono">Live from production</p>
           <p class="mono muted">A different scene on every visit.</p>
         </div>
-        <Scenes />
+        <div class="scene-slot" data-scene-slot aria-hidden="true">loading a scene…</div>
       </div>
     </section>
 
