@@ -352,7 +352,7 @@ h4 {
 .hero {
   display: grid;
   gap: 3rem;
-  padding-block: clamp(2rem, 5vw, 4rem) clamp(4rem, 9vw, 7rem);
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 6vw, 4.5rem);
 }
 
 @media (min-width: 960px) {
@@ -1900,6 +1900,26 @@ h4 {
   }
 }
 
-.scenes + figcaption {
-  margin-top: 0.6rem;
+/* ------------------------------------------------------------------
+   Scene band, between the hero and Now
+------------------------------------------------------------------- */
+.band-inner {
+  display: grid;
+  gap: 1rem;
+  padding-top: 2rem;
+}
+
+@media (min-width: 960px) {
+  .band-inner {
+    grid-template-columns: 220px minmax(0, 760px);
+    gap: 4rem;
+  }
+}
+
+.band-label p + p {
+  margin-top: 0.25rem;
+}
+
+.now {
+  margin-top: clamp(4rem, 8vw, 6rem);
 }
