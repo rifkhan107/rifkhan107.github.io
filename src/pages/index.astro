@@ -6,7 +6,7 @@ import portrait from "../assets/portrait.jpg";
 import { profile, bio, skills, socials, experience, now } from "../data/site";
 import { getPosts } from "../data/posts";
 import { getRepos } from "../data/repos";
-import { stages } from "../lib/pipeline";
+import Scenes from "../components/Scenes.astro";
 import { buildHistory, graphRows, NOW, type Commit, type Lane } from "../data/history";
 
 const posts = await getPosts(6);
@@ -168,19 +168,7 @@ const searchText = (it: PalItem, group: string) =>
           fetchpriority="high"
         />
         </div>
-        <div class="pipeline" aria-hidden="true" data-pipeline>
-          <div class="pipe-track">
-            <span class="pipe-line"></span>
-            <span class="pipe-fill"></span>
-            <span class="pipe-packet"></span>
-            {stages.map((st, i) => (
-              <span class="pipe-stage" data-kind={st.kind} style={`--i:${i}`}>
-                <span class="pipe-node"><svg viewBox="0 0 24 24" width="14" height="14"><path d={st.path}></path></svg></span>
-                <span class="pipe-label mono">{st.label}</span>
-              </span>
-            ))}
-          </div>
-        </div>
+        <Scenes />
         <figcaption class="mono">
           <span>{profile.location}<span class="clock" data-clock hidden>, <time data-clock-time>--:--</time> local time</span></span>
         </figcaption>
