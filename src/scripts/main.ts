@@ -187,6 +187,14 @@ if (history) {
 }
 
 /* ---------------------------------------------------------------
+   Pipeline under the photo: only animate while it is on screen.
+---------------------------------------------------------------- */
+const pipeline = document.querySelector<HTMLElement>("[data-pipeline]");
+if (pipeline) {
+  new IntersectionObserver(([e]) => pipeline.classList.toggle("is-visible", e.isIntersecting)).observe(pipeline);
+}
+
+/* ---------------------------------------------------------------
    Command palette: Ctrl/⌘ K, or the header button. Type to filter
    sections, roles, certifications, articles and repositories.
 ---------------------------------------------------------------- */
