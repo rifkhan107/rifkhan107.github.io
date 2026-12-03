@@ -1,22 +1,26 @@
-// Generates the favicons (from the portrait) and the social preview image.
+// Generates the favicons (the pod face from the scenes) and the social preview image.
 // Run with: node scripts/make-icons.mjs
 import sharp from "sharp";
 import { writeFile } from "node:fs/promises";
 
-// ---- Favicons: a tight crop of the face from the hero portrait ----
-const FACE = { left: 118, top: 185, width: 390, height: 390 };
-const face = await sharp("src/assets/portrait.jpg")
-  .extract(FACE)
-  .resize(512, 512)
-  .grayscale()
-  .linear(1.15, -14)
-  .toBuffer();
+// ---- Favicons: the little Kubernetes pod, drawn as plain shapes ----
+const pod = (radius) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="${radius}" fill="#000"/>
+  <path d="M32 14V8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="32" cy="7" r="3.5" fill="#fff"/>
+  <rect x="11" y="16" width="42" height="36" rx="14" fill="#fff"/>
+  <circle cx="24" cy="31" r="4" fill="#000"/>
+  <circle cx="40" cy="31" r="4" fill="#000"/>
+  <path d="M26 41q6 5 12 0" fill="none" stroke="#000" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
+`;
 
-const circleMask = Buffer.from(
-  '<svg width="512" height="512"><circle cx="256" cy="256" r="256" fill="#fff"/></svg>',
-);
-const round = await sharp(face).composite([{ input: circleMask, blend: "dest-in" }]).png().toBuffer();
-const roundAt = (size) => sharp(round).resize(size, size).png({ compressionLevel: 9, palette: true }).toBuffer();
+await writeFile("public/favicon.svg", pod(14));
+const roundAt = (size) =>
+  sharp(Buffer.from(pod(14)), { density: 72 * (size / 64) * 4 })
+    .resize(size, size)
+    .png({ compressionLevel: 9 })
+    .toBuffer();
 
 // favicon.ico holds 16, 32 and 48 px PNGs.
 const sizes = [16, 32, 48];
@@ -40,11 +44,14 @@ images.forEach((img, i) => {
 });
 await writeFile("public/favicon.ico", Buffer.concat([header, ...images]));
 
-// Larger round icon for browsers and Android.
+// Larger icon for browsers and Android.
 await writeFile("public/icon-192.png", await roundAt(192));
 
 // Apple touch icon: full-bleed square; iOS rounds the corners itself.
-await sharp(face).resize(180, 180).png({ compressionLevel: 9, palette: true }).toFile("public/apple-touch-icon.png");
+await sharp(Buffer.from(pod(0)), { density: 72 * (180 / 64) * 4 })
+  .resize(180, 180)
+  .png({ compressionLevel: 9 })
+  .toFile("public/apple-touch-icon.png");
 
 // ---- Social preview image ----
 const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">

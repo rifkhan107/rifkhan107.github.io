@@ -1306,6 +1306,209 @@ $ vim pod.yaml   <span class="muted"># send help</span></pre>
     </div>
   </div>
 
+  <!-- 50. Exiting vim -->
+  <div class="scene" data-scene="vim" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-vim-status>vim notes.txt</span>
+      <span class="muted">attempts to exit: <span data-vim-count>0</span></span>
+    </div>
+    <div class="stage">
+      <pre class="term vim-term"><span class="t-row">deploy on friday? no.</span><span class="t-row muted-row">~</span><span class="t-row muted-row">~</span><span class="t-row muted-row">~</span><span class="t-row vim-cmd" data-vim-line>-- INSERT --</span></pre>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-vim-btn>Press Esc</button>
+      <span class="muted" data-vim-hint>just trying to leave</span>
+    </div>
+  </div>
+
+  <!-- 51. OOM killer -->
+  <div class="scene" data-scene="oom" data-phase="full">
+    <div class="scene-top">
+      <span class="pill" data-oom-status>free -h: 31.8G of 32G used</span>
+      <span class="muted">oom-killer</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <div class="mem">
+        <span class="mem-seg" style="--w:38%">chrome</span>
+        <span class="mem-seg" style="--w:28%">java</span>
+        <span class="mem-seg mem-victim" style="--w:22%">postgres</span>
+        <span class="mem-seg" style="--w:11%">slack</span>
+      </div>
+      <span class="reaper">
+        <svg viewBox="0 0 40 52" width="34" height="44" aria-hidden="true">
+          <path d="M30 4C34 14 34 22 30 28" fill="none" stroke="currentColor" stroke-width="2.2"></path>
+          <path d="M30 4c-6-3-14-2-18 3" fill="none" stroke="currentColor" stroke-width="2.2"></path>
+          <path d="M30 6V50" stroke="currentColor" stroke-width="2.2"></path>
+          <path d="M6 50C6 28 8 12 17 12s11 16 11 38z" fill="currentColor"></path>
+          <ellipse class="paper" cx="17" cy="20" rx="5" ry="6"></ellipse>
+          <circle cx="15" cy="20" r="1.2" fill="currentColor"></circle><circle cx="19" cy="20" r="1.2" fill="currentColor"></circle>
+        </svg>
+      </span>
+      <span class="oom-msg" data-oom-msg>Out of memory: Killed process 4242 (postgres)</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-oom-btn>Allocate 1 more MB</button>
+      <span class="muted" data-oom-hint>chrome is right there</span>
+    </div>
+  </div>
+
+  <!-- 52. Disk full -->
+  <div class="scene" data-scene="disk" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-disk-status>df -h /: 100% used</span>
+      <span class="muted">No space left on device</span>
+    </div>
+    <div class="stage">
+      <span class="disk-bar"><span class="disk-fill" data-disk-fill style="--u:100%"></span><span class="disk-pct" data-disk-pct>100%</span></span>
+      <pre class="term du"><span class="t-row">$ du -sh /var/* | sort -h</span><span class="t-row">1.1G  /var/cache</span><span class="t-row">9.4G  /var/lib/docker</span><span class="t-row du-hot">47G   /var/log  (debug.log)</span></pre>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-disk-btn>Find the culprit</button>
+      <span class="muted" data-disk-hint>the app crashed writing a log</span>
+    </div>
+  </div>
+
+  <!-- 53. Zombie processes -->
+  <div class="scene" data-scene="zombie" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-zombie-status>ps: 3 processes in state Z</span>
+      <span class="muted">zombies</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="parent-proc">parent, pid 101<span class="muted">ignoring SIGCHLD</span></span>
+      {[0, 1, 2].map((i) => (
+        <span class="zombie" style={`--i:${i}`}>
+          <svg viewBox="0 0 30 44" width="26" height="38" aria-hidden="true">
+            <circle class="paper" cx="12" cy="9" r="7" stroke="currentColor" stroke-width="2"></circle>
+            <path d="M9 8l2 2M11 8l-2 2M14 8l2 2M16 8l-2 2" stroke="currentColor" stroke-width="1.2"></path>
+            <path d="M12 16v14M12 20h16M12 24h14M12 30l-5 13M12 30l5 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+          </svg>
+          <span class="zlabel">Z</span>
+        </span>
+      ))}
+      <span class="init-proc">pid 1</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-zombie-btn>kill -9 the zombies</button>
+      <span class="muted" data-zombie-hint>they are already dead</span>
+    </div>
+  </div>
+
+  <!-- 54. sudo -->
+  <div class="scene" data-scene="sudo" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-sudo-status>$ make me a sandwich</span>
+      <span class="muted">sudoers</span>
+    </div>
+    <div class="stage">
+      <pre class="term sudo-term"><span class="t-row" data-sudo-cmd>$ make me a sandwich</span><span class="t-row" data-sudo-out>What? Make it yourself.</span></pre>
+      <svg class="sandwich" viewBox="0 0 60 40" width="60" height="40" aria-hidden="true">
+        <path class="paper" d="M4 14q26-16 52 0v4H4z" stroke="currentColor" stroke-width="2"></path>
+        <path d="M2 22q7-4 14 0t14 0t14 0t14 0" fill="none" stroke="currentColor" stroke-width="2.2"></path>
+        <rect x="4" y="25" width="52" height="5" fill="currentColor"></rect>
+        <rect class="paper" x="4" y="31" width="52" height="7" rx="3" stroke="currentColor" stroke-width="2"></rect>
+      </svg>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-sudo-btn>sudo make me a sandwich</button>
+      <span class="muted" data-sudo-hint>ask nicely, as root</span>
+    </div>
+  </div>
+
+  <!-- 55. systemctl and journalctl -->
+  <div class="scene" data-scene="journal" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-journal-status>nginx.service: failed</span>
+      <span class="muted">systemd</span>
+    </div>
+    <div class="stage">
+      <span class="jcard jc-left" data-jc="0">systemctl status nginx<span class="muted">see journalctl -xe</span></span>
+      <span class="loop-ring"><span class="loop-dot"></span></span>
+      <span class="jcard jc-right" data-jc="1">journalctl -xe<span class="muted">4,000 unrelated lines</span></span>
+      <span class="real-error">nginx.conf:42 unexpected ";"</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-journal-btn>systemctl status nginx</button>
+      <span class="muted" data-journal-hint>it will tell you where to look</span>
+    </div>
+  </div>
+
+  <!-- 56. Cilium network policy -->
+  <div class="scene" data-scene="cilium" data-policy="off">
+    <div class="scene-top">
+      <span class="pill" data-cilium-status>policy: allow-all</span>
+      <span class="muted">Cilium + Hubble</span>
+    </div>
+    <div class="stage">
+      <span class="cpod cp-front">frontend</span>
+      <span class="cpod cp-rogue">curl-debug</span>
+      <span class="cpod cp-back">backend</span>
+      <span class="cpod cp-db">database</span>
+      <span class="cdot cd-ok"></span>
+      <span class="cdot cd-rogue"></span>
+      <span class="cdrop">✕</span>
+      <span class="hubble" data-cilium-hubble>hubble: curl-debug → database FORWARDED</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-cilium-btn>Apply CiliumNetworkPolicy</button>
+      <span class="muted" data-cilium-hint>anyone can talk to the database</span>
+    </div>
+  </div>
+
+  <!-- 57. Istio service mesh -->
+  <div class="scene" data-scene="istio" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-istio-status>mesh: off</span>
+      <span class="muted">Istio</span>
+    </div>
+    <div class="stage">
+      <span class="mesh-line"></span>
+      {["web", "api", "db"].map((name, i) => (
+        <span class={`msvc ms-${name}`} style={`left:${[0, 40, 80][i]}%`}>
+          <span class="mbox">{name}</span>
+          <span class="envoy">envoy</span>
+        </span>
+      ))}
+      <span class="mlock ml-1">🔒︎</span>
+      <span class="mlock ml-2">🔒︎</span>
+      <span class="msplit">v1 90% / v2 10%</span>
+      <span class="m503">503</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-istio-btn>Enable sidecar injection</button>
+      <span class="muted" data-istio-hint>plain pod-to-pod traffic</span>
+    </div>
+  </div>
+
+  <!-- 58. iptables vs eBPF -->
+  <div class="scene" data-scene="iptables" data-mode="iptables">
+    <div class="scene-top">
+      <span class="pill" data-iptables-status>kube-proxy: iptables mode</span>
+      <span class="muted">lookup: <span data-iptables-lat>3.2 ms</span></span>
+    </div>
+    <div class="stage">
+      <div class="rules">
+        <span>-A KUBE-SERVICES -d 10.96.0.1 -j KUBE-SVC-NPX4…</span>
+        <span>-A KUBE-SVC-NPX4 -m statistic --probability 0.33…</span>
+        <span>-A KUBE-SEP-7FA2 -p tcp -j DNAT --to 10.0.1.12…</span>
+        <span>-A KUBE-SVC-TCOU -m statistic --probability 0.5…</span>
+        <span class="muted">… 9,996 more rules</span>
+        <span class="rule-pkt"></span>
+      </div>
+      <div class="bpfmap">
+        <span class="map-title">eBPF map</span>
+        <span class="map-grid">{Array.from({ length: 12 }, (_, i) => <span class={i === 7 ? "hit" : ""}></span>)}</span>
+        <span class="map-pkt"></span>
+      </div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-iptables-btn>Replace kube-proxy with eBPF</button>
+      <span class="muted" data-iptables-hint>every packet reads the rules, top to bottom</span>
+    </div>
+  </div>
+
   <button type="button" class="scene-next" data-scene-next hidden>another one ↻</button>
 </div>
 
@@ -4508,6 +4711,553 @@ $ vim pod.yaml   <span class="muted"># send help</span></pre>
     color: var(--fg-2);
   }
 
+  /* ---------- linux: shared terminal card ---------- */
+  .term {
+    position: absolute;
+    left: 0;
+    bottom: 10px;
+    margin: 0;
+    padding: 0.4rem 0.7rem;
+    border: 1.5px solid currentColor;
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    line-height: 1.5;
+  }
+
+  .t-row {
+    display: block;
+    white-space: pre;
+  }
+
+  .muted-row {
+    opacity: 0.5;
+  }
+
+  /* ---------- 50. vim ---------- */
+  .vim-term {
+    right: 0;
+    top: 4px;
+  }
+
+  .vim-cmd {
+    margin-top: 2px;
+    border-top: 1px solid currentColor;
+    padding-top: 2px;
+  }
+
+  /* ---------- 51. oom ---------- */
+  .mem {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6px;
+    display: flex;
+    height: 22px;
+    border: 1.5px solid currentColor;
+  }
+
+  .mem-seg {
+    flex: 0 0 var(--w);
+    display: grid;
+    place-items: center;
+    border-right: 1.5px solid currentColor;
+    font-size: 0.55rem;
+    overflow: hidden;
+    transition: flex-basis 500ms var(--ease-out), opacity 300ms ease;
+  }
+
+  .mem-seg:nth-child(odd) {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-phase="killed"] .mem-victim {
+    flex-basis: 0%;
+    opacity: 0;
+  }
+
+  .reaper {
+    position: absolute;
+    left: 0;
+    bottom: 24px;
+    transition: transform 900ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .reaper svg {
+    display: block;
+  }
+
+  [data-phase="hunting"] .reaper,
+  [data-phase="killed"] .reaper {
+    transform: translateX(calc(66cqw + 20px));
+  }
+
+  .oom-msg {
+    position: absolute;
+    right: 0;
+    bottom: 30px;
+    max-width: 55%;
+    padding: 0.15rem 0.5rem;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.56rem;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  [data-phase="killed"] .oom-msg {
+    opacity: 1;
+  }
+
+  [data-phase="killed"] .oom-msg,
+  [data-phase="hunting"] .oom-msg {
+    left: 0;
+    right: auto;
+  }
+
+  /* ---------- 52. disk ---------- */
+  .disk-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 6px;
+    height: 20px;
+    border: 1.5px solid currentColor;
+  }
+
+  .disk-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--u);
+    background: repeating-linear-gradient(135deg, var(--fg) 0 6px, var(--fg-2) 6px 8px);
+    transition: width 700ms var(--ease-out);
+  }
+
+  .disk-pct {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    translate: 0 -50%;
+    padding: 0 0.35rem;
+    background: var(--bg);
+    font-size: 0.6rem;
+  }
+
+  .du {
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+
+  [data-step="1"] .du,
+  [data-step="2"] .du {
+    opacity: 1;
+  }
+
+  .du-hot {
+    text-decoration: underline;
+  }
+
+  [data-step="2"] .du-hot {
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+
+  /* ---------- 53. zombies ---------- */
+  .parent-proc {
+    position: absolute;
+    left: 0;
+    bottom: 26px;
+    display: grid;
+    padding: 0.25rem 0.5rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.58rem;
+    line-height: 1.3;
+    transition: opacity 400ms ease, transform 400ms ease;
+  }
+
+  [data-step="2"] .parent-proc {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  .zombie {
+    position: absolute;
+    left: calc(34% + var(--i) * 18%);
+    bottom: 24px;
+    display: grid;
+    justify-items: center;
+    transition: opacity 600ms ease calc(var(--i) * 150ms), transform 600ms ease calc(var(--i) * 150ms);
+  }
+
+  .zombie svg {
+    display: block;
+  }
+
+  .zlabel {
+    position: absolute;
+    top: -12px;
+    right: -4px;
+    padding: 0 0.25rem;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.55rem;
+  }
+
+  [data-step="2"] .zombie {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.6);
+  }
+
+  .init-proc {
+    position: absolute;
+    right: 0;
+    bottom: 26px;
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.58rem;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  [data-step="2"] .init-proc {
+    opacity: 1;
+  }
+
+  /* ---------- 54. sudo ---------- */
+  .sudo-term {
+    right: 90px;
+    bottom: 14px;
+  }
+
+  .sandwich {
+    position: absolute;
+    right: 8px;
+    bottom: 18px;
+    opacity: 0;
+    transform: scale(0.4) translateY(20px);
+    transition: opacity 250ms ease, transform 400ms cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+
+  [data-step="1"] .sandwich {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- 55. journal ---------- */
+  .jcard {
+    position: absolute;
+    top: 30px;
+    display: grid;
+    gap: 2px;
+    padding: 0.3rem 0.5rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.6rem;
+    z-index: 1;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  .jcard .muted {
+    font-size: 0.55rem;
+  }
+
+  .jc-left {
+    left: 0;
+  }
+
+  .jc-right {
+    right: 0;
+  }
+
+  [data-step="0"] .jc-left,
+  [data-step="2"] .jc-left,
+  [data-step="1"] .jc-right,
+  [data-step="3"] .jc-right {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-step="0"] .jc-left .muted,
+  [data-step="2"] .jc-left .muted,
+  [data-step="1"] .jc-right .muted,
+  [data-step="3"] .jc-right .muted {
+    color: inherit;
+    opacity: 0.7;
+  }
+
+  .loop-ring {
+    position: absolute;
+    left: 50%;
+    top: 46px;
+    width: 64px;
+    height: 34px;
+    margin: -17px 0 0 -32px;
+    border: 2px dashed var(--fg-3);
+    border-radius: 50%;
+  }
+
+  .loop-dot {
+    position: absolute;
+    left: 50%;
+    top: -5px;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    border-radius: 50%;
+    background: currentColor;
+    transform-origin: 4px 22px;
+  }
+
+  .real-error {
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    translate: -50% 0;
+    padding: 0.15rem 0.5rem;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.6rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+
+  [data-step="4"] .real-error,
+  [data-step="5"] .real-error {
+    opacity: 1;
+  }
+
+  [data-step="5"] .real-error {
+    text-decoration: line-through;
+  }
+
+  [data-step="4"] .loop-ring,
+  [data-step="5"] .loop-ring {
+    opacity: 0.2;
+  }
+
+  /* ---------- 56. cilium ---------- */
+  .cpod {
+    position: absolute;
+    padding: 0.15rem 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: 0.6rem;
+    z-index: 1;
+  }
+
+  .cp-front { left: 0; top: 10px; }
+  .cp-rogue { left: 0; top: 66px; border-style: dashed; }
+  .cp-back { left: 40%; top: 10px; }
+  .cp-db { right: 0; top: 38px; background: var(--fg); color: var(--bg); }
+
+  .cdot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    z-index: 2;
+  }
+
+  .cdrop {
+    position: absolute;
+    right: 76px;
+    top: 44px;
+    font-size: 0.9rem;
+    opacity: 0;
+  }
+
+  .hubble {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 2px;
+    color: var(--fg-2);
+    font-size: 0.56rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ---------- 57. istio ---------- */
+  .mesh-line {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 46px;
+    border-top: 2px solid var(--fg-3);
+  }
+
+  .msvc {
+    position: absolute;
+    top: 34px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    z-index: 1;
+  }
+
+  .ms-db {
+    left: auto !important;
+    right: 0;
+  }
+
+  .mbox {
+    padding: 0.2rem 0.55rem;
+    border: 1.5px solid currentColor;
+    border-radius: 8px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.6rem;
+  }
+
+  .envoy {
+    padding: 0.1rem 0.3rem;
+    border: 1.2px solid currentColor;
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 0.5rem;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: opacity 250ms ease, transform 350ms cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+
+  .mlock {
+    position: absolute;
+    top: 50px;
+    font-size: 0.7rem;
+    opacity: 0;
+    transition: opacity 250ms ease 150ms;
+  }
+
+  .ml-1 { left: 24%; }
+  .ml-2 { left: 64%; }
+
+  .msplit,
+  .m503 {
+    position: absolute;
+    left: 40%;
+    top: 6px;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    font-size: 0.56rem;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .msplit {
+    border: 1.2px solid currentColor;
+  }
+
+  .m503 {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-step="1"] .envoy, [data-step="2"] .envoy, [data-step="3"] .envoy, [data-step="4"] .envoy {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-step="1"] .mlock, [data-step="2"] .mlock, [data-step="4"] .mlock {
+    opacity: 1;
+  }
+
+  [data-step="2"] .msplit, [data-step="3"] .m503 {
+    opacity: 1;
+  }
+
+  /* ---------- 58. iptables vs eBPF ---------- */
+  .rules {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 8px;
+    width: 62%;
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: 4px 8px;
+    border: 1.5px solid currentColor;
+    font-size: 0.52rem;
+    overflow: hidden;
+    transition: opacity 400ms ease;
+  }
+
+  .rules span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rule-pkt {
+    position: absolute;
+    left: 2px;
+    top: 6px;
+    width: 4px !important;
+    height: 10px;
+    background: currentColor;
+  }
+
+  [data-mode="ebpf"] .rules {
+    opacity: 0.2;
+  }
+
+  .bpfmap {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    bottom: 8px;
+    width: 30%;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 4px;
+    border: 1.5px dashed var(--fg-3);
+    font-size: 0.55rem;
+    opacity: 0.35;
+    transition: opacity 400ms ease, border-color 400ms ease;
+  }
+
+  [data-mode="ebpf"] .bpfmap {
+    opacity: 1;
+    border: 1.5px solid currentColor;
+  }
+
+  .map-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 12px);
+    gap: 3px;
+  }
+
+  .map-grid span {
+    width: 12px;
+    height: 12px;
+    border: 1.2px solid currentColor;
+  }
+
+  [data-mode="ebpf"] .map-grid .hit {
+    background: currentColor;
+  }
+
+  .map-pkt {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+  }
+
   /* ============ Motion ============ */
   @media (prefers-reduced-motion: no-preference) {
     .blink {
@@ -4914,6 +5664,49 @@ $ vim pod.yaml   <span class="muted"># send help</span></pre>
       animation: esosync 1.4s ease-in-out;
     }
 
+    [data-step="0"] .vim-cmd {
+      animation: led 1.2s steps(1) infinite;
+    }
+    [data-phase="hunting"] .reaper {
+      animation: shake 0.16s linear 5;
+    }
+    .zombie {
+      animation: shamble 3.2s ease-in-out infinite alternate;
+      animation-delay: calc(var(--i) * -1s);
+    }
+    [data-step="1"] .zombie {
+      animation: shamble 3.2s ease-in-out infinite alternate, shake 0.14s linear 4;
+    }
+    .loop-dot {
+      animation: orbit 1.6s linear infinite;
+    }
+    [data-step="4"] .loop-dot,
+    [data-step="5"] .loop-dot {
+      animation: none;
+    }
+
+    .cd-ok {
+      animation: cflow-ok 2.8s linear infinite;
+    }
+    [data-policy="off"] .cd-rogue {
+      animation: cflow-rogue 2.8s linear infinite 1.4s;
+    }
+    [data-policy="on"] .cd-rogue {
+      animation: cflow-drop 2.8s linear infinite 1.4s;
+    }
+    [data-policy="on"] .cdrop {
+      animation: alertblink 2.8s steps(1) infinite calc(1.4s + 1.6s);
+    }
+    [data-mode="iptables"] .rule-pkt {
+      animation: crawl 3s linear infinite;
+    }
+    [data-mode="ebpf"] .map-pkt {
+      animation: hop-in 1.2s ease-out infinite;
+    }
+    [data-step="3"] .m503 {
+      animation: shake 0.14s linear 4;
+    }
+
     :global(.js) .scenes:not(.is-visible) * {
       animation-play-state: paused;
     }
@@ -5146,4 +5939,35 @@ $ vim pod.yaml   <span class="muted"># send help</span></pre>
     90% { opacity: 1; }
     100% { transform: translateX(calc(90cqw - 8px)); opacity: 0; }
   }
+
+  /* linux */
+  @keyframes shamble { from { translate: -6px 0; rotate: -3deg; } to { translate: 6px 0; rotate: 3deg; } }
+  @keyframes orbit { to { transform: rotate(360deg); } }
+
+  /* cilium */
+  @keyframes cflow-ok {
+    0% { transform: translate(64px, 16px); opacity: 0; }
+    8% { opacity: 1; }
+    45% { transform: translate(calc(40cqw - 10px), 16px); }
+    55% { transform: translate(calc(40cqw + 60px), 16px); }
+    92% { transform: translate(calc(100cqw - 80px), 44px); opacity: 1; }
+    100% { transform: translate(calc(100cqw - 80px), 44px); opacity: 0; }
+  }
+  @keyframes cflow-rogue {
+    0% { transform: translate(78px, 72px); opacity: 0; }
+    8% { opacity: 1; }
+    92% { transform: translate(calc(100cqw - 80px), 44px); opacity: 1; }
+    100% { transform: translate(calc(100cqw - 80px), 44px); opacity: 0; }
+  }
+  @keyframes cflow-drop {
+    0% { transform: translate(78px, 72px); opacity: 0; }
+    8% { opacity: 1; }
+    60% { transform: translate(calc(100cqw - 110px), 48px); opacity: 1; }
+    75% { transform: translate(calc(100cqw - 116px), 62px); opacity: 0; }
+    100% { opacity: 0; }
+  }
+
+  /* iptables vs eBPF */
+  @keyframes crawl { from { transform: translateY(0); } to { transform: translateY(70px); } }
+  @keyframes hop-in { 0% { opacity: 0; transform: translateY(-10px); } 30% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 </style>
