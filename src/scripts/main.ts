@@ -187,11 +187,185 @@ if (history) {
 }
 
 /* ---------------------------------------------------------------
-   Pipeline under the photo: only animate while it is on screen.
+   Scenes under the photo. One is chosen before paint (inline script
+   in Scenes.astro); this wires up the interactive ones, the "another
+   one" button, and pauses animation while off screen.
 ---------------------------------------------------------------- */
-const pipeline = document.querySelector<HTMLElement>("[data-pipeline]");
-if (pipeline) {
-  new IntersectionObserver(([e]) => pipeline.classList.toggle("is-visible", e.isIntersecting)).observe(pipeline);
+const scenesRoot = document.querySelector<HTMLElement>("[data-scenes]");
+
+// Restart CSS animations on elements by removing and re-adding a class.
+const restart = (els: Iterable<Element>, cls: string) => {
+  const list = [...els];
+  list.forEach((el) => el.classList.remove(cls));
+  void (list[0] as HTMLElement | undefined)?.offsetWidth;
+  list.forEach((el) => el.classList.add(cls));
+};
+
+if (scenesRoot) {
+  new IntersectionObserver(([e]) => scenesRoot.classList.toggle("is-visible", e.isIntersecting)).observe(
+    scenesRoot,
+  );
+
+  const scenes = [...scenesRoot.querySelectorAll<HTMLElement>("[data-scene]")];
+  const next = scenesRoot.querySelector<HTMLButtonElement>("[data-scene-next]");
+  if (next) {
+    next.hidden = false;
+    next.addEventListener("click", () => {
+      const i = scenes.findIndex((s) => s.hasAttribute("data-active"));
+      const n = (i + 1) % scenes.length;
+      scenes.forEach((s, k) => s.toggleAttribute("data-active", k === n));
+      try {
+        localStorage.setItem("scene", String(n));
+      } catch {
+        /* fine without storage */
+      }
+    });
+  }
+
+  const timers = new Map<string, number[]>();
+  const later = (key: string, ms: number, fn: () => void) => {
+    const list = timers.get(key) ?? [];
+    list.push(window.setTimeout(fn, ms));
+    timers.set(key, list);
+  };
+
+  /* 1. Pods: click one to kill it; the ReplicaSet brings it back. */
+  const podScene = scenesRoot.querySelector<HTMLElement>('[data-scene="pods"]');
+  if (podScene) {
+    const pods = [...podScene.querySelectorAll<HTMLElement>(".pod")];
+    const status = podScene.querySelector<HTMLElement>("[data-pods-status]")!;
+    const kills = podScene.querySelector<HTMLElement>("[data-pods-kills]")!;
+    let killed = 0;
+    const updateStatus = () => {
+      const up = pods.filter((p) => p.dataset.phase === "alive").length;
+      status.textContent = up === pods.length ? "replicas 3/3 Running" : `replicas ${up}/3, self-healing…`;
+    };
+    pods.forEach((pod, i) => {
+      const btn = pod.querySelector<HTMLButtonElement>("[data-pod]")!;
+      const name = pod.querySelector<HTMLElement>("[data-pod-name]")!;
+      btn.addEventListener("click", () => {
+        if (pod.dataset.phase !== "alive") return;
+        pod.classList.remove("is-born");
+        pod.dataset.phase = "dead";
+        btn.disabled = true;
+        kills.textContent = String(++killed);
+        updateStatus();
+        later(`pod${i}`, 1300, () => (pod.dataset.phase = "pending"));
+        later(`pod${i}`, 2300, () => {
+          const fresh = `web-${Math.random().toString(16).slice(2, 7)}`;
+          name.textContent = fresh;
+          btn.setAttribute("aria-label", `Kill pod ${fresh}`);
+          pod.dataset.phase = "alive";
+          restart([pod], "is-born");
+          btn.disabled = false;
+          updateStatus();
+        });
+      });
+    });
+  }
+
+  /* 2. Deploy on Friday: fire, rollback, weekend saved. */
+  const friday = scenesRoot.querySelector<HTMLElement>('[data-scene="friday"]');
+  if (friday) {
+    const btn = friday.querySelector<HTMLButtonElement>("[data-friday-deploy]")!;
+    const hint = friday.querySelector<HTMLElement>("[data-friday-hint]")!;
+    let survived = 0;
+    btn.addEventListener("click", () => {
+      if (friday.dataset.phase !== "idle") return;
+      btn.disabled = true;
+      friday.dataset.phase = "fire";
+      later("friday", 2600, () => (friday.dataset.phase = "rollback"));
+      later("friday", 4200, () => (friday.dataset.phase = "saved"));
+      later("friday", 6800, () => {
+        friday.dataset.phase = "idle";
+        btn.disabled = false;
+        btn.textContent = "Deploy again?";
+        hint.textContent = `deploys survived: ${++survived}`;
+      });
+    });
+  }
+
+  /* 3. Whale: each click loads a container; the sixth topples the stack. */
+  const whaleScene = scenesRoot.querySelector<HTMLElement>('[data-scene="whale"]');
+  if (whaleScene) {
+    const whale = whaleScene.querySelector<HTMLButtonElement>("[data-whale]")!;
+    const boxes = [...whaleScene.querySelectorAll<SVGGElement>("[data-box]")];
+    const stack = whaleScene.querySelector<SVGGElement>("[data-whale-stack]")!;
+    const spout = whaleScene.querySelector<SVGGElement>("[data-whale-spout]")!;
+    const status = whaleScene.querySelector<HTMLElement>("[data-whale-status]")!;
+    const note = whaleScene.querySelector<HTMLElement>("[data-whale-note]")!;
+    let count = 2;
+    let toppling = false;
+    const show = () => {
+      boxes.forEach((b, i) => (b.style.display = i < count ? "" : "none"));
+      status.textContent = `containers ${count}/5`;
+      note.textContent = count >= 5 ? "At capacity. One more?" : "docker run: the whale carries whatever you load.";
+    };
+    whale.addEventListener("click", () => {
+      if (toppling) return;
+      restart([spout], "is-now");
+      if (count < 5) {
+        count++;
+        show();
+        return;
+      }
+      toppling = true;
+      status.textContent = "CrashLoopBackOff";
+      note.textContent = "Too many containers. Restarting with one.";
+      restart([stack], "is-toppled");
+      later("whale", 1300, () => {
+        stack.classList.remove("is-toppled");
+        count = 1;
+        toppling = false;
+        show();
+      });
+    });
+  }
+
+  /* 6. git push --force, then git reflog. */
+  const force = scenesRoot.querySelector<HTMLElement>('[data-scene="force"]');
+  if (force) {
+    const btn = force.querySelector<HTMLButtonElement>("[data-force-btn]")!;
+    const status = force.querySelector<HTMLElement>("[data-force-status]")!;
+    const hint = force.querySelector<HTMLElement>("[data-force-hint]")!;
+    const block = force.querySelector<HTMLElement>(".force-block")!;
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      if (force.dataset.phase === "calm") {
+        force.dataset.phase = "forced";
+        restart([block], "is-shoving");
+        status.textContent = "Everything up-to-date. It wasn't.";
+        later("force", 900, () => {
+          btn.textContent = "git reflog";
+          hint.textContent = "undo, quietly";
+          btn.disabled = false;
+        });
+      } else {
+        force.dataset.phase = "restored";
+        status.textContent = "reflog: 4 commits restored";
+        hint.textContent = "apologised in #devops";
+        later("force", 1400, () => {
+          force.dataset.phase = "calm";
+          status.textContent = "main: 4 commits from teammates";
+          btn.textContent = "git push --force";
+          hint.textContent = "what could go wrong, part two";
+          btn.disabled = false;
+        });
+      }
+    });
+  }
+
+  /* 7. Coffee: click the mug to refill and restart the slow drain. */
+  const coffee = scenesRoot.querySelector<HTMLElement>('[data-scene="coffee"]');
+  if (coffee) {
+    const mug = coffee.querySelector<HTMLButtonElement>("[data-mug]")!;
+    const pour = coffee.querySelector<SVGGElement>(".pour")!;
+    const brewing = [...coffee.querySelectorAll(".brew")];
+    mug.addEventListener("click", () => {
+      restart(brewing, "brew");
+      restart([pour], "is-pouring");
+    });
+  }
 }
 
 /* ---------------------------------------------------------------

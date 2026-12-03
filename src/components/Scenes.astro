@@ -1,0 +1,1100 @@
+---
+// Little DevOps scenes under the hero photo. One is picked at random on each
+// visit (the inline script below, before first paint); "another one" cycles.
+// Behaviour for the interactive ones lives in src/scripts/main.ts.
+const podNames = ["web-7f9c4", "web-2b81e", "web-c03d9"];
+const commits = ["a1f3c9e", "7d02b4a", "e94c11f", "3b6a0d2"];
+
+let wave = "M0 6";
+for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
+---
+
+<div class="scenes" data-scenes>
+  <!-- 1. Self-healing pods -->
+  <div class="scene" data-scene="pods" data-active>
+    <div class="scene-top">
+      <span class="pill" data-pods-status>replicas 3/3 Running</span>
+      <span class="muted">pods you killed: <span data-pods-kills>0</span></span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <div class="pods">
+        {podNames.map((name, i) => (
+          <div class="pod" data-phase="alive" style={`--d:${-i * 0.5}s`}>
+            <span class="bubble bubble-dead">OOMKilled</span>
+            <span class="bubble bubble-pending">ContainerCreating</span>
+            <button type="button" class="pod-btn" data-pod aria-label={`Kill pod ${name}`}>
+              <svg class="pod-alive" viewBox="0 0 44 46" width="40" height="42" aria-hidden="true">
+                <path d="M22 9V4" stroke="currentColor" stroke-width="2"></path>
+                <circle cx="22" cy="3.5" r="2.2" fill="currentColor"></circle>
+                <rect class="paper" x="5" y="9" width="34" height="29" rx="12" stroke="currentColor" stroke-width="2.5"></rect>
+                <g class="blink"><circle cx="16.5" cy="21" r="2.7" fill="currentColor"></circle><circle cx="27.5" cy="21" r="2.7" fill="currentColor"></circle></g>
+                <path d="M18 28.5q4 3.2 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M15 38v6M29 38v6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+              </svg>
+              <svg class="pod-dead" viewBox="0 0 44 46" width="40" height="42" aria-hidden="true">
+                <rect class="paper" x="5" y="9" width="34" height="29" rx="12" stroke="currentColor" stroke-width="2.5"></rect>
+                <path d="M13.5 18l6 6M19.5 18l-6 6M24.5 18l6 6M30.5 18l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M18 31q4-2.5 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M15 38v6M29 38v6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+              </svg>
+              <svg class="pod-ghost" viewBox="0 0 44 46" width="40" height="42" aria-hidden="true">
+                <rect x="5" y="9" width="34" height="29" rx="12" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"></rect>
+                <path d="M15 38v6M29 38v6" stroke="currentColor" stroke-width="2" stroke-dasharray="2 3"></path>
+              </svg>
+            </button>
+            <span class="pod-name" data-pod-name>{name}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+    <p class="scene-foot muted">Click a pod. Kubernetes will bring it back.</p>
+  </div>
+
+  <!-- 2. Deploy on Friday -->
+  <div class="scene" data-scene="friday" data-phase="idle">
+    <div class="scene-top">
+      <span class="tag">FRI 17:42</span>
+      <span class="ph ph-idle muted">all green</span>
+      <span class="ph ph-fire pill">
+        <svg class="bell" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 2a6 6 0 0 0-6 6v4l-2 4h16l-2-4V8a6 6 0 0 0-6-6zm-2 16a2 2 0 0 0 4 0z" fill="currentColor"></path></svg>
+        47 alerts. it's fine.
+      </span>
+      <span class="ph ph-rollback dots">rolling back</span>
+      <span class="ph ph-saved pill">rolled back. weekend saved.</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <div class="racks">
+        {[0, 1, 2].map((i) => (
+          <svg viewBox="0 -18 46 70" width="44" height="67" aria-hidden="true">
+            <g class="flame" style={`--d:${i * -0.07}s`}>
+              <path d="M9 6Q6-3 13-7Q12-1 17-3Q15-12 23-17Q24-6 29-8Q37-3 36 6Z" fill="currentColor"></path>
+              <path class="paper" d="M16 6Q15 0 20-2Q21 2 24 0Q27 3 29 6Z"></path>
+            </g>
+            <rect class="paper" x="3" y="6" width="40" height="44" rx="4" stroke="currentColor" stroke-width="2.5"></rect>
+            <path d="M3 20h40M3 34h40M9 13h16M9 27h16M9 41h16" stroke="currentColor" stroke-width="1.5"></path>
+            <circle class="led" cx="36" cy="13" r="2.2" fill="currentColor" style={`--d:${i * -0.3}s`}></circle>
+            <circle class="led" cx="36" cy="27" r="2.2" fill="currentColor" style={`--d:${i * -0.3 - 0.4}s`}></circle>
+            <circle class="led" cx="36" cy="41" r="2.2" fill="currentColor" style={`--d:${i * -0.3 - 0.8}s`}></circle>
+          </svg>
+        ))}
+      </div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-friday-deploy>Deploy to production</button>
+      <span class="muted" data-friday-hint>what could go wrong</span>
+    </div>
+  </div>
+
+  <!-- 3. Container whale -->
+  <div class="scene" data-scene="whale">
+    <div class="scene-top">
+      <span class="pill" data-whale-status>containers 2/5</span>
+      <span class="muted">click the whale</span>
+    </div>
+    <div class="stage">
+      <svg class="waves" viewBox="0 0 1040 12" width="1040" height="12" aria-hidden="true">
+        <path d={wave} fill="none" stroke="currentColor" stroke-width="2"></path>
+      </svg>
+      <div class="whale-swim">
+        <button type="button" class="whale-btn" data-whale aria-label="Load a container onto the whale">
+          <span class="whale-bob">
+            <svg class="whale-face" viewBox="0 -40 72 80" width="72" height="80" aria-hidden="true">
+              <g class="spout" data-whale-spout>
+                <path d="M20 12C18 4 12 2 10-2M20 12C20 2 20-4 20-8M20 12C22 4 28 2 30-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                <circle cx="10" cy="-4" r="1.6" fill="currentColor"></circle><circle cx="20" cy="-10" r="1.6" fill="currentColor"></circle><circle cx="30" cy="-4" r="1.6" fill="currentColor"></circle>
+              </g>
+              <g class="stack" data-whale-stack>
+                {[0, 1, 2, 3, 4].map((j) => (
+                  <g class="box" data-box style={`transform:translateY(${3 - j * 9}px);${j >= 2 ? "display:none" : ""}`}>
+                    <rect class="paper" x="23" y="0" width="22" height="9" stroke="currentColor" stroke-width="1.8"></rect>
+                    <path d="M28 1.5v6M33 1.5v6M38 1.5v6" stroke="currentColor" stroke-width="1"></path>
+                  </g>
+                ))}
+              </g>
+              <path d="M4 26C4 15 17 11 33 12.5C46 13.5 54 18 56 24C58 30 51 36 37 36H14C8 36 4 32 4 26Z" fill="currentColor"></path>
+              <path d="M53 23L66 12.5L64.5 24L68.5 33L55 28.5Z" fill="currentColor"></path>
+              <circle class="paper" cx="15" cy="22" r="2.4"></circle>
+              <path class="paper-stroke" d="M10 29Q16 32.5 24 29.5" fill="none" stroke-width="1.6" stroke-linecap="round"></path>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+    <p class="scene-foot muted" data-whale-note>docker run: the whale carries whatever you load.</p>
+  </div>
+
+  <!-- 4. Chaos monkey vs SRE bot -->
+  <div class="scene" data-scene="monkey">
+    <div class="scene-top">
+      <span class="pill">chaos engineering</span>
+      <span class="muted">the robot always wins</span>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <span class="badge badge-err loop">503</span>
+      <span class="badge badge-ok loop">200 OK</span>
+      <span class="snip loop">snip!</span>
+      <span class="half half-l loop"></span>
+      <span class="half half-r loop"></span>
+      <span class="tape loop"></span>
+      <div class="monkey loop">
+        <svg viewBox="0 0 40 38" width="40" height="38">
+          <path d="M7 24C1 22 1 14 6 14C9 14 9 18 7 19" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+          <ellipse cx="19" cy="24" rx="8.5" ry="7" fill="currentColor"></ellipse>
+          <circle cx="11" cy="9" r="3.4" fill="currentColor"></circle><circle class="paper" cx="11" cy="9" r="1.5"></circle>
+          <circle cx="27" cy="9" r="3.4" fill="currentColor"></circle><circle class="paper" cx="27" cy="9" r="1.5"></circle>
+          <circle cx="19" cy="11" r="8" fill="currentColor"></circle>
+          <ellipse class="paper" cx="19" cy="13" rx="5.5" ry="4.6"></ellipse>
+          <circle cx="16.8" cy="11.5" r="1.1" fill="currentColor"></circle><circle cx="21.2" cy="11.5" r="1.1" fill="currentColor"></circle>
+          <path d="M17 15q2 1.6 4 0" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"></path>
+          <g class="legs"><path d="M15 30l-3 6M23 30l3 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></g>
+        </svg>
+      </div>
+      <div class="robot loop">
+        <svg viewBox="0 0 48 44" width="48" height="44">
+          <path d="M24 6V1" stroke="currentColor" stroke-width="2"></path><circle cx="24" cy="1.5" r="2" fill="currentColor"></circle>
+          <rect class="paper" x="12" y="6" width="24" height="15" rx="4" stroke="currentColor" stroke-width="2.2"></rect>
+          <rect x="17" y="11" width="4" height="5" rx="1" fill="currentColor"></rect><rect x="27" y="11" width="4" height="5" rx="1" fill="currentColor"></rect>
+          <rect x="14" y="22" width="20" height="12" rx="2" fill="currentColor"></rect>
+          <path d="M34 26h7l3 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+          <circle class="paper wheel" cx="18" cy="38" r="4.5" stroke="currentColor" stroke-width="2"></circle>
+          <circle class="paper wheel" cx="30" cy="38" r="4.5" stroke="currentColor" stroke-width="2"></circle>
+        </svg>
+      </div>
+    </div>
+    <p class="scene-foot muted">A monkey cuts the cable. A robot tapes it back.</p>
+  </div>
+
+  <!-- 5. It's always DNS -->
+  <div class="scene" data-scene="dns">
+    <div class="scene-top">
+      <span class="pill haiku">
+        <span class="line loop l1">It's not DNS.</span>
+        <span class="line loop l2">There's no way it's DNS.</span>
+        <span class="line loop l3">It was DNS.</span>
+      </span>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <span class="ground"></span>
+      <svg class="laptop" viewBox="0 0 44 30" width="44" height="30">
+        <rect class="paper" x="6" y="2" width="32" height="21" rx="2" stroke="currentColor" stroke-width="2.2"></rect>
+        <path d="M2 27h40" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+        <path d="M17 11l-3 3 3 3M27 11l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      <div class="sign">
+        <span class="post"></span>
+        <span class="arrow loop"></span>
+        <span class="sign-label">DNS</span>
+      </div>
+      <span class="packet loop"></span>
+      <svg class="server" viewBox="0 0 34 44" width="34" height="44">
+        <rect class="paper" x="2" y="2" width="30" height="40" rx="3" stroke="currentColor" stroke-width="2.2"></rect>
+        <path d="M2 15h30M2 28h30" stroke="currentColor" stroke-width="1.5"></path>
+        <g class="check loop"><circle cx="17" cy="22" r="9" fill="currentColor"></circle><path class="paper-stroke" d="M13 22l3 3 5-6" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></g>
+      </svg>
+    </div>
+    <p class="scene-foot muted">A haiku, performed nightly by every on-call engineer.</p>
+  </div>
+
+  <!-- 6. git push --force -->
+  <div class="scene" data-scene="force" data-phase="calm">
+    <div class="scene-top">
+      <span class="pill" data-force-status>main: 4 commits from teammates</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="force-bubble">who force-pushed main?!</span>
+      {commits.map((hash, i) => (
+        <span class="commit" style={`--x:${22 + i * 20}%;--d:${i * 70}ms;--r:${i * 50 + 120}deg`}>
+          <span class="commit-dot"></span>
+          <span class="commit-hash">{hash}</span>
+        </span>
+      ))}
+      <span class="force-block">my commit</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-force-btn>git push --force</button>
+      <span class="muted" data-force-hint>what could go wrong, part two</span>
+    </div>
+  </div>
+
+  <!-- 7. Coffee-driven deploys -->
+  <div class="scene" data-scene="coffee">
+    <div class="scene-top">
+      <span class="pill mood">
+        <span class="line brew l1">caffeine 100%. shipping.</span>
+        <span class="line brew l2">caffeine 40%. shipping slower.</span>
+        <span class="line brew l3">caffeine 5%. deploys paused.</span>
+      </span>
+      <span class="muted">click the mug</span>
+    </div>
+    <div class="stage" data-coffee-stage>
+      <span class="ground"></span>
+      <button type="button" class="mug-btn" data-mug aria-label="Refill the coffee">
+        <svg viewBox="0 -22 64 74" width="60" height="70" aria-hidden="true">
+          <g class="steam brew">
+            <path d="M20-2c-4-6 4-8 0-14M30-4c-4-6 4-8 0-14M40-2c-4-6 4-8 0-14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </g>
+          <g class="pour"><path d="M30-20v16" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path></g>
+          <path d="M48 16h4a8 8 0 0 1 0 16h-4" fill="none" stroke="currentColor" stroke-width="3"></path>
+          <clipPath id="mug-inside"><rect x="10" y="6" width="38" height="40" rx="6"></rect></clipPath>
+          <rect class="paper" x="10" y="6" width="38" height="40" rx="6"></rect>
+          <g clip-path="url(#mug-inside)"><rect class="liquid brew" x="8" y="14" width="42" height="34" fill="currentColor"></rect></g>
+          <rect x="10" y="6" width="38" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="3"></rect>
+          <g class="mug-face">
+            <rect class="paper" x="17" y="22" width="24" height="16" rx="8"></rect>
+            <circle cx="24" cy="29" r="2.2" fill="currentColor"></circle><circle cx="34" cy="29" r="2.2" fill="currentColor"></circle>
+            <rect class="lid brew paper" x="20" y="25" width="18" height="5"></rect>
+            <path d="M26 34q3 2 6 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+          </g>
+        </svg>
+      </button>
+      <div class="bars">
+        <span class="bars-label">deploys/hr</span>
+        <span class="bar brew" style="--h:30px"></span>
+        <span class="bar brew" style="--h:42px"></span>
+        <span class="bar brew" style="--h:36px"></span>
+        <span class="bar brew" style="--h:48px"></span>
+      </div>
+    </div>
+    <p class="scene-foot muted">Coffee in, deploys out.</p>
+  </div>
+
+  <button type="button" class="scene-next" data-scene-next hidden>another one ↻</button>
+</div>
+
+<!-- Pick a scene before first paint so the page never flashes the default. -->
+<script is:inline>
+  (function () {
+    var root = document.querySelector("[data-scenes]");
+    if (!root) return;
+    var scenes = root.querySelectorAll("[data-scene]");
+    var last = -1;
+    try { last = Number(localStorage.getItem("scene") || -1); } catch (e) {}
+    var pick = Math.floor(Math.random() * scenes.length);
+    if (pick === last) pick = (pick + 1) % scenes.length;
+    scenes.forEach(function (s, i) { s.toggleAttribute("data-active", i === pick); });
+    try { localStorage.setItem("scene", String(pick)); } catch (e) {}
+  })();
+</script>
+
+<style>
+  .scenes {
+    margin-top: 1.9rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+  }
+
+  .scene {
+    display: none;
+  }
+
+  .scene[data-active] {
+    display: block;
+  }
+
+  .scene-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 22px;
+  }
+
+  .muted {
+    color: var(--fg-3);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .tag {
+    padding: 0.1rem 0.5rem;
+    border: 1.5px solid var(--fg);
+    border-radius: 6px;
+  }
+
+  .stage {
+    position: relative;
+    height: 112px;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+
+  .ground {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 22px;
+    height: 2px;
+    background: currentColor;
+  }
+
+  .paper {
+    fill: var(--bg);
+  }
+
+  .paper-stroke {
+    stroke: var(--bg);
+  }
+
+  .scene-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.9rem;
+    min-height: 44px;
+    margin: 0.35rem 0 0;
+  }
+
+  .scene-btn {
+    min-height: 40px;
+    padding: 0 1rem;
+    border: 1.5px solid var(--fg);
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 3px 3px 0 var(--fg-3);
+    cursor: pointer;
+    transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  }
+
+  .scene-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--fg-3);
+  }
+
+  .scene-btn:disabled {
+    cursor: progress;
+    opacity: 0.55;
+  }
+
+  .scene-next {
+    margin-top: 0.2rem;
+    padding: 0.35rem 0;
+    border: 0;
+    background: none;
+    color: var(--fg-3);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .scene-next:hover {
+    color: var(--fg);
+  }
+
+  .scene-next[hidden] {
+    display: none;
+  }
+
+  /* ---------- 1. pods ---------- */
+  .pods {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-around;
+    align-items: end;
+  }
+
+  .pod {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 64px;
+  }
+
+  .pod-btn,
+  .whale-btn,
+  .mug-btn {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .pod-btn:disabled {
+    cursor: default;
+  }
+
+  .pod-btn svg {
+    display: block;
+  }
+
+  .pod-dead,
+  .pod-ghost,
+  .bubble {
+    display: none !important;
+  }
+
+  .pod[data-phase="dead"] .pod-alive,
+  .pod[data-phase="pending"] .pod-alive {
+    display: none;
+  }
+
+  .pod[data-phase="dead"] .pod-dead,
+  .pod[data-phase="pending"] .pod-ghost,
+  .pod[data-phase="dead"] .bubble-dead,
+  .pod[data-phase="pending"] .bubble-pending {
+    display: block !important;
+  }
+
+  .bubble {
+    position: absolute;
+    bottom: 50px;
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+    font-size: 0.62rem;
+  }
+
+  .bubble-dead {
+    padding: 0.15rem 0.45rem;
+    border-radius: 7px;
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .bubble-pending {
+    color: var(--fg-2);
+  }
+
+  .pod-name {
+    position: absolute;
+    top: 100%;
+    margin-top: 5px;
+    color: var(--fg-3);
+    font-size: 0.6rem;
+    white-space: nowrap;
+  }
+
+  /* ---------- 2. friday ---------- */
+  .ph {
+    display: none;
+  }
+
+  [data-phase="idle"] .ph-idle,
+  [data-phase="fire"] .ph-fire,
+  [data-phase="rollback"] .ph-rollback,
+  [data-phase="saved"] .ph-saved {
+    display: inline-flex;
+  }
+
+  .racks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-around;
+    align-items: end;
+  }
+
+  .racks svg {
+    display: block;
+  }
+
+  .flame {
+    display: none;
+    transform-origin: 23px 6px;
+  }
+
+  [data-phase="fire"] .flame {
+    display: inline;
+  }
+
+  /* ---------- 3. whale ---------- */
+  .waves {
+    position: absolute;
+    left: 0;
+    bottom: 16px;
+    max-width: none;
+  }
+
+  .whale-swim {
+    position: absolute;
+    left: 6px;
+    bottom: 10px;
+  }
+
+  .whale-btn svg {
+    display: block;
+  }
+
+  .whale-bob {
+    display: block;
+  }
+
+  .whale-face {
+    transform-origin: 35px 30px;
+    transform: scaleX(-1);
+  }
+
+  .spout {
+    opacity: 0;
+    transform-origin: 20px 14px;
+  }
+
+  /* ---------- 4. monkey ---------- */
+  .half {
+    position: absolute;
+    bottom: 22px;
+    width: 50%;
+    height: 2px;
+    background: currentColor;
+  }
+
+  .half-l {
+    left: 0;
+    transform-origin: right center;
+  }
+
+  .half-r {
+    right: 0;
+    transform-origin: left center;
+  }
+
+  .tape {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    width: 22px;
+    height: 10px;
+    margin-left: -11px;
+    border: 1.5px solid currentColor;
+    background: repeating-linear-gradient(110deg, var(--bg) 0 4px, currentColor 4px 5px);
+    transform: scale(0);
+  }
+
+  .badge {
+    position: absolute;
+    left: 50%;
+    top: 4px;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    opacity: 0;
+    white-space: nowrap;
+  }
+
+  .badge-err {
+    margin-left: -1.2rem;
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .badge-ok {
+    margin-left: -1.9rem;
+    border: 1.5px solid var(--fg);
+    background: var(--bg);
+  }
+
+  .snip {
+    position: absolute;
+    left: calc(50% + 6px);
+    top: 34px;
+    padding: 0.1rem 0.45rem;
+    border: 1.5px solid currentColor;
+    border-radius: 9px 9px 9px 0;
+    background: var(--bg);
+    opacity: 0;
+  }
+
+  .monkey,
+  .robot {
+    position: absolute;
+    left: 0;
+    transform: translateX(-80px);
+  }
+
+  .monkey {
+    bottom: 24px;
+  }
+
+  .robot {
+    bottom: 22px;
+  }
+
+  .monkey svg,
+  .robot svg {
+    display: block;
+  }
+
+  /* ---------- 5. dns ---------- */
+  .haiku,
+  .mood {
+    display: inline-grid;
+  }
+
+  .haiku .line,
+  .mood .line {
+    grid-area: 1 / 1;
+    opacity: 0;
+  }
+
+  .haiku .l1,
+  .mood .l1 {
+    opacity: 1;
+  }
+
+  .laptop {
+    position: absolute;
+    left: 0;
+    bottom: 24px;
+  }
+
+  .server {
+    position: absolute;
+    right: 0;
+    bottom: 24px;
+  }
+
+  .check {
+    opacity: 0;
+  }
+
+  .sign {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    width: 0;
+    height: 64px;
+  }
+
+  .post {
+    position: absolute;
+    left: -1px;
+    bottom: 0;
+    width: 2.5px;
+    height: 64px;
+    background: currentColor;
+  }
+
+  .arrow {
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 40px;
+    height: 16px;
+    margin-top: -8px;
+    background: var(--fg);
+    clip-path: polygon(0 0, 72% 0, 100% 50%, 72% 100%, 0 100%);
+    transform-origin: 0 50%;
+    transform: rotate(180deg);
+  }
+
+  .sign-label {
+    position: absolute;
+    left: 8px;
+    top: 26px;
+    padding: 0 0.3rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.6rem;
+  }
+
+  .packet {
+    position: absolute;
+    left: 46px;
+    bottom: 28px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 3px var(--bg);
+  }
+
+  /* ---------- 6. push --force ---------- */
+  .commit {
+    position: absolute;
+    left: var(--x);
+    bottom: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    translate: -50% 0;
+    transition:
+      transform 520ms cubic-bezier(0.5, 0, 0.75, 0) var(--d),
+      opacity 520ms ease var(--d);
+  }
+
+  .commit-dot {
+    width: 16px;
+    height: 16px;
+    border: 2.5px solid currentColor;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .commit-hash {
+    margin-top: 4px;
+    color: var(--fg-3);
+    font-size: 0.6rem;
+  }
+
+  [data-phase="forced"] .commit {
+    transform: translate(calc(70cqw), -40px) rotate(var(--r));
+    opacity: 0;
+  }
+
+  [data-phase="restored"] .commit {
+    transition-timing-function: cubic-bezier(0.2, 1.4, 0.4, 1);
+    transition-duration: 620ms;
+  }
+
+  .force-block {
+    position: absolute;
+    left: 0;
+    bottom: 24px;
+    padding: 0.25rem 0.5rem;
+    border: 1.5px solid currentColor;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.65rem;
+    transform: translateX(-110px);
+    transition: transform 560ms var(--ease-out);
+  }
+
+  [data-phase="forced"] .force-block {
+    transform: translateX(4cqw);
+  }
+
+  .force-bubble {
+    position: absolute;
+    right: 0;
+    top: 6px;
+    padding: 0.15rem 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 9px 9px 0 9px;
+    background: var(--bg);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 200ms ease, transform 300ms cubic-bezier(0.2, 1.6, 0.4, 1);
+  }
+
+  [data-phase="forced"] .force-bubble {
+    opacity: 1;
+    transform: none;
+    transition-delay: 500ms;
+  }
+
+  /* ---------- 7. coffee ---------- */
+  .mug-btn {
+    position: absolute;
+    left: 18%;
+    bottom: 24px;
+  }
+
+  .mug-btn svg {
+    display: block;
+  }
+
+  .liquid {
+    transform-origin: 0 48px;
+    transform-box: view-box;
+  }
+
+  .lid {
+    transform-origin: 0 25px;
+    transform-box: view-box;
+    transform: scaleY(0);
+  }
+
+  .pour {
+    opacity: 0;
+  }
+
+  .bars {
+    position: absolute;
+    right: 12%;
+    bottom: 24px;
+    display: flex;
+    align-items: end;
+    gap: 5px;
+    height: 60px;
+  }
+
+  .bars-label {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 6px);
+    translate: -50% 0;
+    color: var(--fg-3);
+    font-size: 0.6rem;
+    white-space: nowrap;
+  }
+
+  .bar {
+    width: 10px;
+    height: var(--h);
+    border: 1.5px solid currentColor;
+    background: var(--fg);
+    transform-origin: bottom;
+  }
+
+  /* ============ Motion ============ */
+  @media (prefers-reduced-motion: no-preference) {
+    .blink {
+      transform-origin: 22px 21px;
+      transform-box: view-box;
+      animation: blink 4s infinite;
+    }
+    .pod-alive {
+      animation: bob 1.6s ease-in-out infinite var(--d);
+    }
+    .pod.is-born .pod-alive {
+      animation: spawn 0.55s cubic-bezier(0.2, 1.6, 0.4, 1), bob 1.6s ease-in-out infinite 0.55s;
+    }
+    .pod[data-phase="dead"] .pod-dead {
+      transform-origin: 22px 44px;
+      animation: die 0.45s cubic-bezier(0.5, 0, 0.75, 0) both;
+    }
+    .pod[data-phase="pending"] .pod-ghost {
+      animation: ghost 0.7s ease-in-out infinite alternate;
+    }
+    .bubble {
+      animation: pop 0.3s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+    }
+
+    .led {
+      animation: led 1.2s steps(1) infinite var(--d);
+    }
+    [data-phase="fire"] .racks {
+      animation: shake 0.12s linear infinite;
+    }
+    [data-phase="fire"] .flame {
+      animation: flicker 0.2s ease-in-out infinite alternate var(--d);
+    }
+    .bell {
+      transform-origin: 12px 3px;
+      transform-box: view-box;
+      animation: ring 0.16s ease-in-out infinite alternate;
+    }
+    .dots::after {
+      content: "";
+      animation: dots 1s steps(4) infinite;
+    }
+    .ph-fire,
+    .ph-saved {
+      animation: pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+    }
+
+    .waves {
+      animation: waves 2.4s linear infinite;
+    }
+    .whale-swim {
+      animation: swim 12s ease-in-out infinite;
+    }
+    .whale-face {
+      animation: face 12s steps(1) infinite;
+    }
+    .whale-bob {
+      animation: whalebob 1.4s ease-in-out infinite;
+    }
+    .spout {
+      animation: spout 3.2s ease-out infinite;
+    }
+    .spout.is-now {
+      animation: spout-now 0.8s ease-out;
+    }
+    .stack.is-toppled {
+      transform-origin: 34px 14px;
+      transform-box: view-box;
+      animation: topple 1.2s cubic-bezier(0.5, 0, 0.75, 0) both;
+    }
+
+    .loop {
+      animation-duration: 10s;
+      animation-iteration-count: infinite;
+    }
+    .monkey {
+      animation-name: monkey;
+      animation-timing-function: linear;
+    }
+    .legs {
+      transform-origin: 18px 28px;
+      transform-box: view-box;
+      animation: run 0.22s steps(2) infinite;
+    }
+    .robot {
+      animation-name: robot;
+      animation-timing-function: ease-in-out;
+    }
+    .wheel {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: spin 0.6s linear infinite;
+    }
+    .half-l {
+      animation-name: sagl;
+    }
+    .half-r {
+      animation-name: sagr;
+    }
+    .snip {
+      animation-name: snip;
+    }
+    .badge-err {
+      animation-name: err;
+    }
+    .badge-ok {
+      animation-name: ok;
+    }
+    .tape {
+      animation-name: tape;
+    }
+
+    [data-scene="dns"] .loop {
+      animation-duration: 9s;
+    }
+    .haiku .l1 {
+      animation-name: h1;
+    }
+    .haiku .l2 {
+      animation-name: h2;
+    }
+    .haiku .l3 {
+      animation-name: h3;
+    }
+    .arrow {
+      animation-name: point;
+      animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+    .packet {
+      animation-name: packet;
+      animation-timing-function: ease-in-out;
+    }
+    .check {
+      animation-name: check;
+    }
+
+    .force-block.is-shoving {
+      animation: shove 0.14s linear 4;
+    }
+
+    .brew {
+      animation-duration: 16s;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+    }
+    .liquid.brew {
+      animation-name: drain;
+    }
+    .lid.brew {
+      animation-name: sleepy;
+    }
+    .steam.brew {
+      animation-name: cool;
+    }
+    .steam path {
+      animation: steam 2s ease-in-out infinite;
+    }
+    .bar.brew {
+      animation-name: shrink;
+    }
+    .mood .l1.brew {
+      animation-name: m1;
+    }
+    .mood .l2.brew {
+      animation-name: m2;
+    }
+    .mood .l3.brew {
+      animation-name: m3;
+    }
+    .pour.is-pouring {
+      animation: pour 0.7s ease-out;
+    }
+
+    :global(.js) .scenes:not(.is-visible) * {
+      animation-play-state: paused;
+    }
+  }
+
+  /* pods */
+  @keyframes blink { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(0.1); } }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+  @keyframes spawn { from { transform: scale(0) translateY(20px); } }
+  @keyframes die { to { transform: rotate(-90deg) translateX(-2px); } }
+  @keyframes ghost { from { opacity: 0.35; } to { opacity: 0.85; } }
+  @keyframes pop { from { transform: scale(0.5); opacity: 0; } }
+
+  /* friday */
+  @keyframes led { 50% { opacity: 0.15; } }
+  @keyframes shake { 25% { transform: translate(-2px, 1px) rotate(-1deg); } 75% { transform: translate(2px, -1px) rotate(1deg); } }
+  @keyframes flicker { from { transform: scaleY(0.85) scaleX(1.05); } to { transform: scaleY(1.15) scaleX(0.95); } }
+  @keyframes ring { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+  /* whale */
+  @keyframes waves { to { transform: translateX(-40px); } }
+  @keyframes swim { 0%, 4% { transform: translateX(0); } 46%, 54% { transform: translateX(calc(100cqw - 84px)); } 96%, 100% { transform: translateX(0); } }
+  @keyframes face { 0% { transform: scaleX(-1); } 50% { transform: scaleX(1); } }
+  @keyframes whalebob { 50% { transform: translateY(3px) rotate(-2deg); } }
+  @keyframes spout { 0%, 70% { transform: scaleY(0); opacity: 0; } 78% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1.1); opacity: 0; } }
+  @keyframes spout-now { 0% { transform: scaleY(0); opacity: 0; } 30% { transform: scaleY(1.2); opacity: 1; } 100% { transform: scaleY(1.3); opacity: 0; } }
+  @keyframes topple { 30% { transform: rotate(-20deg); } 100% { transform: rotate(-80deg) translate(-10px, 40px); opacity: 0; } }
+
+  /* monkey */
+  @keyframes monkey { 0% { transform: translateX(-60px); } 14%, 30% { transform: translateX(calc(50cqw - 26px)); } 44%, 100% { transform: translateX(calc(100cqw + 60px)); } }
+  @keyframes run { 50% { transform: translateY(-2px); } }
+  @keyframes robot { 0%, 46% { transform: translateX(-70px); } 60%, 80% { transform: translateX(calc(50cqw - 38px)); } 96%, 100% { transform: translateX(calc(100cqw + 70px)); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes sagl { 0%, 27% { transform: translateX(0) rotate(0); } 31%, 66% { transform: translateX(-7px) rotate(7deg); } 70%, 100% { transform: translateX(0) rotate(0); } }
+  @keyframes sagr { 0%, 27% { transform: translateX(0) rotate(0); } 31%, 66% { transform: translateX(7px) rotate(-7deg); } 70%, 100% { transform: translateX(0) rotate(0); } }
+  @keyframes snip { 0%, 22% { opacity: 0; transform: scale(0.4); } 25%, 31% { opacity: 1; transform: scale(1); } 34%, 100% { opacity: 0; transform: scale(1); } }
+  @keyframes err { 0%, 31% { opacity: 0; } 32%, 40%, 48%, 56%, 64% { opacity: 1; } 36%, 44%, 52%, 60% { opacity: 0.25; } 67%, 100% { opacity: 0; } }
+  @keyframes tape { 0%, 64% { transform: scale(0); } 67% { transform: scale(1.3); } 70%, 94% { transform: scale(1); } 98%, 100% { transform: scale(0); } }
+  @keyframes ok { 0%, 69% { opacity: 0; transform: translateY(6px); } 72%, 90% { opacity: 1; transform: translateY(0); } 94%, 100% { opacity: 0; } }
+
+  /* dns */
+  @keyframes h1 { 0%, 30% { opacity: 1; } 33%, 100% { opacity: 0; } }
+  @keyframes h2 { 0%, 31% { opacity: 0; } 34%, 53% { opacity: 1; } 56%, 100% { opacity: 0; } }
+  @keyframes h3 { 0%, 54% { opacity: 0; } 57%, 97% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes point { 0%, 30% { transform: rotate(180deg); } 34%, 50% { transform: rotate(-90deg); } 55%, 100% { transform: rotate(0deg); } }
+  @keyframes packet {
+    0% { transform: translate(0, 0); opacity: 1; }
+    14% { transform: translate(calc(50cqw - 52px), 0); }
+    24% { transform: translate(0, 0); }
+    26% { transform: translate(4px, 0) scaleX(0.6); }
+    30% { transform: translate(calc(50cqw - 52px), 0); }
+    40% { transform: translate(calc(50cqw - 52px), -46px); }
+    48% { transform: translate(calc(50cqw - 52px), 0); }
+    52% { transform: translate(calc(50cqw - 52px), -8px); }
+    56% { transform: translate(calc(50cqw - 52px), 0); }
+    72% { transform: translate(calc(100cqw - 70px), 0); opacity: 1; }
+    74%, 98% { transform: translate(calc(100cqw - 70px), 0); opacity: 0; }
+    100% { transform: translate(0, 0); opacity: 0; }
+  }
+  @keyframes check { 0%, 72% { opacity: 0; } 75%, 96% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* force */
+  @keyframes shove { 50% { translate: 2px 0; } }
+
+  /* coffee */
+  @keyframes drain { to { transform: scaleY(0.08); } }
+  @keyframes sleepy { 0%, 45% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+  @keyframes cool { 0%, 55% { opacity: 1; } 85%, 100% { opacity: 0; } }
+  @keyframes steam { 50% { transform: translateY(-3px); opacity: 0.5; } }
+  @keyframes shrink { to { transform: scaleY(0.15); } }
+  @keyframes m1 { 0%, 38% { opacity: 1; } 42%, 100% { opacity: 0; } }
+  @keyframes m2 { 0%, 38% { opacity: 0; } 42%, 76% { opacity: 1; } 80%, 100% { opacity: 0; } }
+  @keyframes m3 { 0%, 76% { opacity: 0; } 80%, 100% { opacity: 1; } }
+  @keyframes pour { 0% { opacity: 0; transform: translateY(-8px); } 30%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+</style>
