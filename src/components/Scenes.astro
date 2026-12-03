@@ -1,7 +1,7 @@
 ---
-// Little DevOps scenes under the hero photo. One is picked at random on each
-// visit (the inline script below, before first paint); "another one" cycles.
-// Behaviour for the interactive ones lives in src/scripts/main.ts.
+// Little DevOps scenes for the "Live from production" band. Rendered into
+// /scenes-fragment/ and fetched after the page loads; one is picked at random
+// per visit and "another one" cycles. Behaviour lives in src/scripts/scenes.ts.
 const podNames = ["web-7f9c4", "web-2b81e", "web-c03d9"];
 const commits = ["a1f3c9e", "7d02b4a", "e94c11f", "3b6a0d2"];
 
@@ -1509,23 +1509,698 @@ $ vim pod.yaml   <span class="muted"># send help</span></pre>
     </div>
   </div>
 
+  <div class="scene" data-scene="rbac" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-rbac-status>kubectl get pods -n prod</span>
+      <span class="muted">RBAC</span>
+    </div>
+    <div class="stage">
+      <pre class="term t-wide"><span class="t-row" data-rbac-cmd>$ kubectl get pods -n prod</span><span class="t-row" data-rbac-out>…</span></pre>
+      <span class="big-code" data-rbac-code>403</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-rbac-btn>Run it</button>
+      <span class="muted" data-rbac-hint>you're definitely allowed</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="pvc" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-pvc-status>pvc/data: Pending</span>
+      <span class="muted">PersistentVolumeClaim</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="chain">
+        <span class="ch-node"><svg viewBox="0 0 26 24" width="26" height="24" aria-hidden="true"><rect class="paper" x="2" y="2" width="22" height="20" rx="7" stroke="currentColor" stroke-width="2"></rect><circle cx="9.5" cy="11" r="1.8" fill="currentColor"></circle><circle cx="16.5" cy="11" r="1.8" fill="currentColor"></circle></svg><span>pod</span></span>
+        <span class="ch-link"></span>
+        <span class="ch-node ch-pvc"><span class="ch-box">pvc</span><span data-pvc-state>Pending</span></span>
+        <span class="ch-link ch-link2"></span>
+        <span class="ch-node ch-pv"><span class="ch-box">pv</span><span data-pvc-pv>???</span></span>
+      </span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-pvc-btn>kubectl describe pvc data</button>
+      <span class="muted" data-pvc-hint>waiting for a volume. forever.</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="pull" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-pull-status>web-5c9: ImagePullBackOff</span>
+      <span class="muted">container registry</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="registry"><span></span><span></span><span></span><em>registry</em></span>
+      <span class="pull-arrow"><span class="pull-tag">web:<b data-pull-tag>1.42</b></span></span>
+      <span class="pull-pod"><svg viewBox="0 0 26 24" width="26" height="24" aria-hidden="true"><rect class="paper" x="2" y="2" width="22" height="20" rx="7" stroke="currentColor" stroke-width="2"></rect><circle cx="9.5" cy="11" r="1.8" fill="currentColor"></circle><circle cx="16.5" cy="11" r="1.8" fill="currentColor"></circle></svg></span>
+      <span class="pull-err" data-pull-err>manifest unknown</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-pull-btn>Check the tag</button>
+      <span class="muted" data-pull-hint>the image is definitely there</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="notready" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-notready-status>node-2: NotReady</span>
+      <span class="muted">kubelet</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="knodes">
+        <span class="kn"><span class="kn-pods"><i></i><i></i></span>node-1</span>
+        <span class="kn kn-bad"><span class="kn-pods"><i class="evict"></i><i class="evict"></i></span>node-2<em data-notready-label>NotReady</em></span>
+        <span class="kn"><span class="kn-pods"><i></i><i class="arrive"></i><i class="arrive"></i></span>node-3</span>
+      </span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-notready-btn>Check the kubelet</button>
+      <span class="muted" data-notready-hint>pods will be evicted in 5 minutes</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="throttle" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-throttle-status>p99 latency: 1.8 s</span>
+      <span class="muted">cpu limits</span>
+    </div>
+    <div class="stage">
+      <span class="cpu-graph">
+        <span class="cpu-limit"><em data-throttle-limit>limit: 500m</em></span>
+        <span class="cpu-bar" style="--h:46%;--free:46%"></span><span class="cpu-bar" style="--h:55%;--free:55%"></span><span class="cpu-bar" style="--h:66%;--free:74%"></span><span class="cpu-bar" style="--h:70%;--free:82%"></span><span class="cpu-bar" style="--h:70%;--free:90%"></span><span class="cpu-bar" style="--h:70%;--free:98%"></span><span class="cpu-bar" style="--h:70%;--free:94%"></span><span class="cpu-bar" style="--h:70%;--free:86%"></span><span class="cpu-bar" style="--h:70%;--free:90%"></span><span class="cpu-bar" style="--h:64%;--free:78%"></span><span class="cpu-bar" style="--h:70%;--free:94%"></span><span class="cpu-bar" style="--h:70%;--free:100%"></span><span class="cpu-bar" style="--h:70%;--free:96%"></span><span class="cpu-bar" style="--h:70%;--free:90%"></span>
+      </span>
+      <span class="throttled" data-throttle-pct>throttled: 64%</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-throttle-btn>Remove the CPU limit</button>
+      <span class="muted" data-throttle-hint>set in 2021 by someone who left</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="etcd" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-etcd-status>last etcd snapshot: never</span>
+      <span class="muted">etcd</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <svg class="etcd-db" viewBox="0 0 40 46" width="40" height="46" aria-hidden="true"><path class="paper" d="M4 8v30c0 4 7 6 16 6s16-2 16-6V8" stroke="currentColor" stroke-width="2.2"></path><ellipse class="paper" cx="20" cy="8" rx="16" ry="5.5" stroke="currentColor" stroke-width="2.2"></ellipse><path d="M4 19c0 4 7 6 16 6s16-2 16-6M4 29c0 4 7 6 16 6s16-2 16-6" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg>
+      <span class="snap">snapshot.db<em>2.3 GB</em></span>
+      <span class="drill">restore drill: passed</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-etcd-btn>etcdctl snapshot save</button>
+      <span class="muted" data-etcd-hint>the cluster's memory, unbacked</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="certm" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-certm-status>certificate web-tls: expires in 14 days</span>
+      <span class="muted">cert-manager</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="cert-card"><span class="cert-lock">🔒︎</span><span>web-tls</span><b data-certm-days>14 days left</b></span>
+      <span class="acme" data-certm-acme>HTTP-01 challenge: 404</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-certm-btn>kubectl describe certificate</button>
+      <span class="muted" data-certm-hint>renewal keeps failing, quietly</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="ctx" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-ctx-status>context: prod-eu</span>
+      <span class="muted">kubectl</span>
+    </div>
+    <div class="stage">
+      <span class="ctx-badge" data-ctx-badge>prod-eu</span>
+      <pre class="term t-wide"><span class="t-row" data-ctx-cmd>$ kubectl delete deploy payments</span><span class="t-row" data-ctx-out>thought this was staging</span></pre>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-ctx-btn>Press Enter</button>
+      <span class="muted" data-ctx-hint>cleaning up staging. probably.</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="prune" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-prune-status>disk: 98% used</span>
+      <span class="muted">docker</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="img-pile"><span class="img-box" style="--i:0"></span><span class="img-box" style="--i:1"></span><span class="img-box" style="--i:2"></span><span class="img-box" style="--i:3"></span><span class="img-box" style="--i:4"></span><span class="img-box" style="--i:5"></span><span class="img-box" style="--i:6"></span><span class="img-box" style="--i:7"></span><span class="img-box" style="--i:8"></span><span class="img-box" style="--i:9"></span><span class="img-box" style="--i:10"></span><span class="img-box" style="--i:11"></span></span>
+      <span class="reclaim" data-prune-reclaim>Total reclaimed space: 47.3GB</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-prune-btn>docker system prune -a</button>
+      <span class="muted" data-prune-hint>all those dangling images</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="cache" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-cache-status>docker build: 6m 12s</span>
+      <span class="muted">layer cache</span>
+    </div>
+    <div class="stage">
+      <pre class="code-card dockerfile"><span class="c-row c-a">FROM node:22-slim<b>CACHED</b></span><span class="c-row c-copyall">COPY . .<b data-cache-copy>changed</b></span><span class="c-row c-pkg">COPY package*.json .<b>CACHED</b></span><span class="c-row">RUN npm ci<b data-cache-npm>5m 58s</b></span><span class="c-row c-copyall2">COPY . .<b>0.4s</b></span></pre>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-cache-btn>Copy package.json first</button>
+      <span class="muted" data-cache-hint>you only edited the README</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="latest" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-latest-status>web:latest is running</span>
+      <span class="muted">image tags</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="reels"><span class="reel-wrap"><span class="reel" data-reel="0"><span>web:latest</span><b data-latest-ver>v1.4.2</b></span><em>server a</em></span><span class="reel-wrap"><span class="reel" data-reel="1"><span>web:latest</span><b data-latest-ver>v1.9.0</b></span><em>server b</em></span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-latest-btn>Pin the tag</button>
+      <span class="muted" data-latest-hint>same tag, different code</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="port" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-port-status>docker run -p 8080:80 web</span>
+      <span class="muted">docker</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="ctr ctr-old"><span>old-web</span><em>up 3 weeks</em></span>
+      <span class="socket">:8080</span>
+      <span class="ctr ctr-new"><span>web</span><em data-port-state>failed</em></span>
+      <span class="port-err" data-port-err>port is already allocated</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-port-btn>lsof -i :8080</button>
+      <span class="muted" data-port-hint>who is on 8080?</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="exits" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-exits-status>web: Exited (0) 1 second ago</span>
+      <span class="muted">docker</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="poof-ctr"><span>nginx</span></span>
+      <pre class="code-card cmdline"><span class="c-row" data-exits-cmd>CMD ["nginx"]</span></pre>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-exits-btn>docker logs web</button>
+      <span class="muted" data-exits-hint>it started. then it didn't.</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="tflock" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-tflock-status>Error acquiring the state lock</span>
+      <span class="muted">terraform</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="tfstate"><span>terraform.tfstate</span><b class="tf-lock">🔒︎</b></span>
+      <span class="lockinfo" data-tflock-info>Who: dave@laptop. Created: 3 days ago.</span>
+      <span class="beach"><svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true"><path d="M22 6v34" stroke="currentColor" stroke-width="2"></path><path d="M4 18a18 12 0 0 1 36 0z" fill="currentColor"></path><path d="M10 40h24" stroke="currentColor" stroke-width="2"></path></svg><em>dave: on holiday</em></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-tflock-btn>terraform force-unlock</button>
+      <span class="muted" data-tflock-hint>dave has the lock. dave is on a beach.</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="s3" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-s3-status>s3://acme-backups: public</span>
+      <span class="muted">Amazon S3</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="s3-policy">"Principal": "*"</span>
+      <span class="s3-shield">Block Public Access: on</span>
+      <span class="s3-bots"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i></span>
+      <span class="s3-bucket"><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><path class="paper" d="M5 10l5 30h24l5-30z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path><ellipse class="paper" cx="22" cy="10" rx="17" ry="5" stroke="currentColor" stroke-width="2.2"></ellipse><text x="22" y="31" text-anchor="middle" font-size="9" font-family="monospace" fill="currentColor">S3</text></svg><em>acme-backups</em></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-s3-btn>Check who's reading</button>
+      <span class="muted" data-s3-hint>it was just for a demo</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="spot" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-spot-status>spot instance: 70% cheaper</span>
+      <span class="muted">EC2 Spot</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="spot-clock">2:00</span>
+      <span class="spot-box spot-a"><b>spot</b><span>c5.xlarge</span><em>−70%</em></span>
+      <span class="spot-box spot-b"><b>on-demand</b><span>c5.xlarge</span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-spot-btn>Wait</button>
+      <span class="muted" data-spot-hint>what could go wrong</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="ttl" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-ttl-status>changed api → 10.0.2.9</span>
+      <span class="muted">Route 53</span>
+    </div>
+    <div class="stage">
+      <span class="ttl-rec">api.acme.com  A  10.0.2.9  TTL 86400</span>
+      <span class="ground"></span>
+      <span class="ttl-res"><span class="ttl-r"><b class="ttl-old">.1.5</b><b class="ttl-new">.2.9</b><em>home</em></span><span class="ttl-r"><b class="ttl-old">.1.5</b><b class="ttl-new">.2.9</b><em>office</em></span><span class="ttl-r"><b class="ttl-old">.1.5</b><b class="ttl-new">.2.9</b><em>isp</em></span><span class="ttl-r"><b class="ttl-old">.1.5</b><b class="ttl-new">.2.9</b><em>phone</em></span><span class="ttl-r"><b class="ttl-old">.1.5</b><b class="ttl-new">.2.9</b><em>ci</em></span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-ttl-btn>Check from home</button>
+      <span class="muted" data-ttl-hint>should be instant, right?</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="cwlogs" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-cwlogs-status>log level: DEBUG</span>
+      <span class="muted">CloudWatch Logs</span>
+    </div>
+    <div class="stage">
+      <span class="cw-stream"><span class="cw-roll"><span class="cw-line cw-debug">DEBUG GET /health 200 0.4ms</span><span class="cw-line cw-debug">DEBUG cache lookup key=user:8812</span><span class="cw-line">INFO  order 4471 paid</span><span class="cw-line cw-debug">DEBUG GET /health 200 0.3ms</span><span class="cw-line cw-debug">DEBUG sql: SELECT * FROM sessions</span><span class="cw-line cw-debug">DEBUG headers: 4 KB of cookies</span><span class="cw-line">INFO  order 4472 paid</span><span class="cw-line cw-debug">DEBUG GET /health 200 0.4ms</span><span class="cw-line cw-debug">DEBUG GET /health 200 0.4ms</span><span class="cw-line cw-debug">DEBUG cache lookup key=user:8812</span><span class="cw-line">INFO  order 4471 paid</span><span class="cw-line cw-debug">DEBUG GET /health 200 0.3ms</span><span class="cw-line cw-debug">DEBUG sql: SELECT * FROM sessions</span><span class="cw-line cw-debug">DEBUG headers: 4 KB of cookies</span><span class="cw-line">INFO  order 4472 paid</span><span class="cw-line cw-debug">DEBUG GET /health 200 0.4ms</span></span></span>
+      <span class="cw-cost"><em>CloudWatch Logs, this month</em><b data-cwlogs-cost>$38</b></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-cwlogs-btn>Open the bill</button>
+      <span class="muted" data-cwlogs-hint>just for troubleshooting. temporarily.</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="asg" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-asg-status>instances: 2. traffic: normal</span>
+      <span class="muted">Auto Scaling</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="asg-meter"><span></span></span>
+      <span class="asg-cron">cron: scale out at 8:45</span>
+      <span class="asg-fleet"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><i style="--k:8"></i><i style="--k:9"></i><i style="--k:10"></i><i style="--k:11"></i></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-asg-btn>9:00, launch!</button>
+      <span class="muted" data-asg-hint>the launch is at 9:00</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="jenkins" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-jenkins-status>Jenkins: 47 plugin updates</span>
+      <span class="muted">Manage Plugins</span>
+    </div>
+    <div class="stage">
+      <span class="jk-head"><span>installed plugins</span><b data-jenkins-count>47 updates</b></span>
+      <span class="jk-grid"><i>git</i><i>pipeline</i><i>ldap</i><i>docker</i><i>slack</i><i>matrix</i><i>creds</i><i>wf-api</i><i>ssh</i><i>gradle</i><i>junit</i><i>ocean</i></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-jenkins-btn>Update all</button>
+      <span class="muted" data-jenkins-hint>how bad can it be</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="green" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-green-status>pipeline: passed</span>
+      <span class="muted">CI/CD</span>
+    </div>
+    <div class="stage">
+      <span class="gp-stages"><span class="gp-st"><b>✓</b><em>build</em></span><span class="gp-st"><b>✓</b><em>test</em></span><span class="gp-st"><b>✓</b><em>scan</em></span><span class="gp-st"><b data-green-mark>✓</b><em>deploy</em></span></span>
+      <pre class="code-card gp-code"><span class="c-row" data-green-line>./deploy.sh || true</span></pre>
+      <span class="gp-site"><em>app.acme.com</em><b data-green-code>—</b></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-green-btn>Open the site</button>
+      <span class="muted" data-green-hint>ship it</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="mergeq" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-mergeq-status>merge queue: 1 of 7</span>
+      <span class="muted">GitHub merge queue</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="mq-label">queue →</span>
+      <span class="mq-q"><span class="mq-pr mq-you">you</span><span class="mq-pr">#482</span><span class="mq-pr">#477</span><span class="mq-pr">#479</span><span class="mq-pr">#481</span><span class="mq-pr">#484</span><span class="mq-pr">#486</span></span>
+      <span class="mq-main">main</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-mergeq-btn>Merge</button>
+      <span class="muted" data-mergeq-hint>your PR is first. a typo fix.</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="cimiss" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-cimiss-status>CI: 2 min with cache</span>
+      <span class="muted">actions/cache</span>
+    </div>
+    <div class="stage">
+      <span class="cm-key">key: <b data-cimiss-key>npm-linux-9f2c1a</b></span>
+      <span class="cm-hit" data-cimiss-hit>HIT</span>
+      <span class="cm-bar"><span class="cm-fill"></span></span>
+      <span class="cm-time" data-cimiss-time>2m 04s</span>
+      <span class="cm-axis">15 min</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-cimiss-btn>Bump one dependency</button>
+      <span class="muted" data-cimiss-hint>the cache keeps it quick</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="budget" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-budget-status>error budget: 100% left</span>
+      <span class="muted">SLO 99.9%</span>
+    </div>
+    <div class="stage">
+      <span class="eb-label"><em>error budget, December</em><b data-budget-left>43m 49s left</b></span>
+      <span class="eb-bar"><span class="eb-fill"></span></span>
+      <span class="eb-slo">99.9% of 30 days</span>
+      <span class="eb-freeze">FEATURE FREEZE</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-budget-btn>Ship the big refactor</button>
+      <span class="muted" data-budget-hint>99.9% leaves 43 minutes a month</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="fatigue" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-fatigue-status>alerts today: 0</span>
+      <span class="muted">on-call</span>
+    </div>
+    <div class="stage">
+      <span class="af-phone"><span class="af-badge" data-fatigue-count>0</span></span>
+      <span class="af-stack"><span class="af-card" style="--k:0">disk 81% node-4</span><span class="af-card" style="--k:1">disk 82% node-4</span><span class="af-card af-keep" style="--k:2">checkout p99: 2.4 s</span><span class="af-card" style="--k:3">disk 81% node-4</span><span class="af-card" style="--k:4">cert expires in 89 days</span><span class="af-card af-real af-keep" style="--k:5">payments 5xx: 40%</span><span class="af-card" style="--k:6">disk 82% node-4</span><span class="af-card af-keep" style="--k:7">error budget burn 14×</span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-fatigue-btn>Turn on every alert</button>
+      <span class="muted" data-fatigue-hint>a quiet on-call</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="nines" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-nines-status>SLO: 99%</span>
+      <span class="muted">availability</span>
+    </div>
+    <div class="stage">
+      <span class="nn-num" data-nines-num>99%</span>
+      <span class="nn-down"><em>downtime a year</em><b data-nines-down>3.65 days</b></span>
+      <span class="nn-cap">downtime, to scale</span>
+      <span class="nn-bar"><span class="nn-fill"></span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-nines-btn>Add a nine</button>
+      <span class="muted" data-nines-hint>how hard can one more nine be?</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="postmortem" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-postmortem-status>postmortem: draft</span>
+      <span class="muted">incident review</span>
+    </div>
+    <div class="stage">
+      <span class="pm-doc"><b>Postmortem: payments outage</b><span class="pm-l"></span><span class="pm-l pm-s"></span><span class="pm-root">Root cause: <span data-postmortem-line>…</span></span></span>
+      <span class="pm-stamp" data-postmortem-stamp>NOT BLAMELESS</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-postmortem-btn>Write the root cause</button>
+      <span class="muted" data-postmortem-hint>keep it blameless</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="runbook" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-runbook-status>incident: payments down</span>
+      <span class="muted">RUNBOOK.md</span>
+    </div>
+    <div class="stage">
+      <span class="rb-doc"><b># Payments down</b><span class="rb-steps" data-runbook-steps>1. ask Dave</span><em data-runbook-edited>last edited: 2021</em></span>
+      <span class="rb-dave"><svg viewBox="0 0 40 44" width="38" height="42" aria-hidden="true"><circle class="paper" cx="20" cy="15" r="11" stroke="currentColor" stroke-width="2"></circle><circle cx="16" cy="14" r="1.6" fill="currentColor"></circle><circle cx="24" cy="14" r="1.6" fill="currentColor"></circle><path d="M16 19q4 3 8 0" fill="none" stroke="currentColor" stroke-width="1.6"></path><path class="paper" d="M4 43c0-9 7-14 16-14s16 5 16 14" stroke="currentColor" stroke-width="2"></path></svg><em data-runbook-dave>Dave</em></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-runbook-btn>Open RUNBOOK.md</button>
+      <span class="muted" data-runbook-hint>luckily there's a runbook</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="tlscd" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-tlscd-status>api.acme.com cert: 30 days left</span>
+      <span class="muted">TLS</span>
+    </div>
+    <div class="stage">
+      <span class="tlc-num"><b data-tlscd-days>30</b><em>days left</em></span>
+      <span class="tlc-browser"><span class="tlc-bar" data-tlscd-bar>🔒︎ api.acme.com</span><span class="tlc-body" data-tlscd-body>Welcome back</span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-tlscd-btn>Snooze the reminder</button>
+      <span class="muted" data-tlscd-hint>there's a calendar reminder</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="log4j" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-log4j-status>logger: log4j 2.14</span>
+      <span class="muted">Log4Shell</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="l4j-field" data-log4j-line>username: alice</span>
+      <span class="l4j-jars" data-log4j-jars>log4j in 214 jars</span>
+      <span class="l4j-app"><b>app</b><em data-log4j-ver>log4j 2.14</em></span>
+      <span class="l4j-call"></span>
+      <span class="l4j-evil">evil.example</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-log4j-btn>Try another username</button>
+      <span class="muted" data-log4j-hint>logging a username. harmless.</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="mfa" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-mfa-status>MFA: push notifications</span>
+      <span class="muted">identity</span>
+    </div>
+    <div class="stage">
+      <span class="mfa-phone"><span class="mfa-screen" data-mfa-screen>🔒︎</span></span>
+      <span class="mfa-stack"><span class="mfa-push" style="--k:0"><span>Approve sign-in?</span><b>Approve</b></span><span class="mfa-push" style="--k:1"><span>Approve sign-in?</span><b>Approve</b></span><span class="mfa-push" style="--k:2"><span>Approve sign-in?</span><b>Approve</b></span><span class="mfa-push" style="--k:3"><span>Approve sign-in?</span><b>Approve</b></span><span class="mfa-push" style="--k:4"><span>Approve sign-in?</span><b>Approve</b></span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-mfa-btn>3 AM: one push</button>
+      <span class="muted" data-mfa-hint>secure by default</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="depconf" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-depconf-status>npm install acme-utils</span>
+      <span class="muted">supply chain</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="dpc-npm"><em>npm install</em><b data-depconf-pick>?</b></span>
+      <span class="dpc-reg dpc-int"><b>internal</b><span data-depconf-int>acme-utils 1.2.0</span></span>
+      <span class="dpc-script">postinstall: curl | sh</span>
+      <span class="dpc-reg dpc-pub"><b>public npm</b><span>acme-utils 99.0.0</span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-depconf-btn>Run install</button>
+      <span class="muted" data-depconf-hint>our own internal package</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="chmod" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-chmod-status>Permission denied</span>
+      <span class="muted">chmod</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="chm-perm"><b data-chmod-perm>-rw-------</b><span data-chmod-owner>root config.yml</span></span>
+      <span class="chm-users"><span class="chm-u"><i></i>app</span><span class="chm-u"><i></i>you</span><span class="chm-u"><i></i>www-data</span><span class="chm-u"><i></i>nobody</span><span class="chm-u"><i></i>intern</span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-chmod-btn>chmod 777</button>
+      <span class="muted" data-chmod-hint>the app can't read its config</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="hostkey" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-hostkey-status>ssh prod-db-1</span>
+      <span class="muted">OpenSSH</span>
+    </div>
+    <div class="stage">
+      <pre class="term t-wide"><span class="t-row">$ ssh prod-db-1</span><span class="t-row" data-hostkey-out>connecting…</span></pre>
+      <span class="hk-fp"><b data-hostkey-old>known: SHA256:9fK2…</b><em data-hostkey-eq>=</em><b data-hostkey-new>server: SHA256:9fK2…</b></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-hostkey-btn>Connect</button>
+      <span class="muted" data-hostkey-hint>same server as always</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="cronutc" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-cronutc-status>0 2 * * *  backup.sh</span>
+      <span class="muted">cron</span>
+    </div>
+    <div class="stage">
+      <span class="utc-clocks"><span class="utc-c"><b data-cronutc-server>02:00</b><em>server (UTC)</em></span><span class="utc-c"><b data-cronutc-local>02:00?</b><em>you (UTC+5:30)</em></span></span>
+      <span class="utc-peak">morning peak</span>
+      <span class="utc-line" data-cronutc-line>0 2 * * *  /opt/backup.sh</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-cronutc-btn>Check when it ran</button>
+      <span class="muted" data-cronutc-hint>runs at 2 AM, nice and quiet</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="icmp" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-icmp-status>app is down</span>
+      <span class="muted">network</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="png-host png-you">you</span>
+      <span class="png-lanes"><span class="png-lane png-icmp"><span>ICMP ping</span><b>✓</b></span><span class="png-lane png-tcp"><span>TCP :8080</span><b data-icmp-tcp>✗</b></span></span>
+      <span class="png-wall"></span>
+      <span class="png-host png-srv">10.0.2.9</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-icmp-btn>ping 10.0.2.9</button>
+      <span class="muted" data-icmp-hint>is the server even up?</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="tailf" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-tailf-status>tail -f app.log</span>
+      <span class="muted">logs</span>
+    </div>
+    <div class="stage">
+      <span class="tlf-files"><span class="tlf-f" data-tailf-old>app.log</span><span class="tlf-f tlf-new">app.log (new)</span></span>
+      <pre class="term tlf-term"><span class="t-row" data-tailf-cmd>$ tail -f app.log</span><span class="t-row" data-tailf-out>INFO started</span><span class="t-row tlf-cur">█</span></pre>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-tailf-btn>Wait</button>
+      <span class="muted" data-tailf-hint>waiting for the error to happen</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="rmrf" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-rmrf-status>cleanup.sh</span>
+      <span class="muted">bash</span>
+    </div>
+    <div class="stage">
+      <pre class="term t-wide"><span class="t-row" data-rmrf-cmd>$ rm -rf "$BUILD_DIR"/</span><span class="t-row" data-rmrf-out>cleaning the build folder…</span></pre>
+      <span class="ground"></span>
+      <span class="rmr-tree"><span class="rmr-d" style="--k:0">/bin</span><span class="rmr-d" style="--k:1">/boot</span><span class="rmr-d" style="--k:2">/etc</span><span class="rmr-d" style="--k:3">/home</span><span class="rmr-d" style="--k:4">/usr</span><span class="rmr-d" style="--k:5">/var</span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-rmrf-btn>Run with BUILD_DIR unset</button>
+      <span class="muted" data-rmrf-hint>it cleans the build folder</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="gpu" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-gpu-status>instance type: t3.medium</span>
+      <span class="muted">EC2</span>
+    </div>
+    <div class="stage">
+      <span class="gpu-sel" data-gpu-sel>t3.medium</span>
+      <span class="gpu-chips"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i></span>
+      <span class="gpu-cost"><b data-gpu-cost>$0.04</b><em data-gpu-per>per hour</em></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-gpu-btn>Pick a bigger one</button>
+      <span class="muted" data-gpu-hint>testing a model for an afternoon</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="tfplan" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-tfplan-status>terraform plan</span>
+      <span class="muted">terraform</span>
+    </div>
+    <div class="stage">
+      <pre class="code-card tfp-plan"><span class="c-row" data-tfplan-a>Refreshing state…</span><span class="c-row" data-tfplan-b></span><span class="c-row tfp-sum" data-tfplan-line></span></pre>
+      <span class="tfp-big" data-tfplan-big></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-tfplan-btn>Read the plan</button>
+      <span class="muted" data-tfplan-hint>renaming one resource</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="tfcount" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-tfcount-status>3 users: ana, ben, cy</span>
+      <span class="muted">terraform</span>
+    </div>
+    <div class="stage">
+      <span class="tfc-code" data-tfcount-code>count = length(var.users)</span>
+      <span class="ground"></span>
+      <span class="tfc-boxes"><span class="tfc-box"><em data-tfcount-k0>[0]</em><b data-tfcount-n0>ana</b></span><span class="tfc-box"><em data-tfcount-k1>[1]</em><b data-tfcount-n1>ben</b></span><span class="tfc-box"><em data-tfcount-k2>[2]</em><b data-tfcount-n2>cy</b></span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-tfcount-btn>Remove ben</button>
+      <span class="muted" data-tfcount-hint>count = length(var.users)</span>
+    </div>
+  </div>
+
+  <div class="scene" data-scene="tfprov" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-tfprov-status>terraform init -upgrade</span>
+      <span class="muted">terraform</span>
+    </div>
+    <div class="stage">
+      <pre class="code-card tpv-code"><span class="c-row">source  = "hashicorp/aws"</span><span class="c-row" data-tfprov-line>version = "&gt;= 4.0"</span></pre>
+      <span class="tpv-err">23 errors</span>
+      <span class="tpv-ver"><b data-tfprov-ver>4.67</b><em>aws provider</em></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-tfprov-btn>Run init</button>
+      <span class="muted" data-tfprov-hint>just getting the latest fixes</span>
+    </div>
+  </div>
+
   <button type="button" class="scene-next" data-scene-next hidden>another one ↻</button>
 </div>
 
-<!-- Pick a scene before first paint so the page never flashes the default. -->
-<script is:inline>
-  (function () {
-    var root = document.querySelector("[data-scenes]");
-    if (!root) return;
-    var scenes = root.querySelectorAll("[data-scene]");
-    var last = -1;
-    try { last = Number(localStorage.getItem("scene") || -1); } catch (e) {}
-    var pick = Math.floor(Math.random() * scenes.length);
-    if (pick === last) pick = (pick + 1) % scenes.length;
-    scenes.forEach(function (s, i) { s.toggleAttribute("data-active", i === pick); });
-    try { localStorage.setItem("scene", String(pick)); } catch (e) {}
-  })();
-</script>
 
 <style>
   .scenes {
@@ -5258,6 +5933,2361 @@ $ vim pod.yaml   <span class="muted"># send help</span></pre>
     opacity: 0;
   }
 
+  /* ---------- batch: k8s, docker, terraform ---------- */
+  .t-wide {
+    right: 0;
+    top: 6px;
+    bottom: auto;
+  }
+
+  .t-wide .t-row {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .big-code {
+    position: absolute;
+    right: 8px;
+    bottom: 4px;
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 2rem;
+    line-height: 1;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  [data-scene="rbac"]:is([data-step="1"], [data-step="2"]) .big-code,
+  [data-scene="rbac"][data-step="3"] .big-code {
+    opacity: 1;
+  }
+
+  /* pvc */
+  .chain {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .ch-node {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    font-size: 0.58rem;
+  }
+
+  .ch-node svg {
+    display: block;
+  }
+
+  .ch-box {
+    padding: 0.2rem 0.6rem;
+    border: 1.5px solid currentColor;
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .ch-pv .ch-box {
+    background: var(--bg);
+    color: var(--fg);
+    border-style: dashed;
+  }
+
+  .ch-link {
+    flex: 1;
+    height: 0;
+    margin: 0 8px 22px;
+    border-top: 2px solid currentColor;
+  }
+
+  .ch-link2 {
+    border-top-style: dashed;
+    border-color: var(--fg-3);
+  }
+
+  [data-scene="pvc"][data-step="2"] .ch-link2 {
+    border-top-style: solid;
+    border-color: currentColor;
+  }
+
+  [data-scene="pvc"][data-step="2"] .ch-pv .ch-box {
+    border-style: solid;
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* image pull */
+  .registry {
+    position: absolute;
+    left: 0;
+    bottom: 24px;
+    display: grid;
+    gap: 2px;
+    justify-items: center;
+    font-size: 0.55rem;
+  }
+
+  .registry span {
+    width: 44px;
+    height: 10px;
+    border: 1.5px solid currentColor;
+    background: var(--fg);
+  }
+
+  .registry em {
+    font-style: normal;
+  }
+
+  .pull-arrow {
+    position: absolute;
+    left: 70px;
+    right: 60px;
+    bottom: 44px;
+    border-top: 2px dashed currentColor;
+  }
+
+  .pull-tag {
+    position: absolute;
+    left: 50%;
+    top: -22px;
+    translate: -50% 0;
+    padding: 0 0.4rem;
+    border: 1.2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.6rem;
+    white-space: nowrap;
+  }
+
+  [data-scene="pull"][data-step="1"] .pull-tag b {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .pull-pod {
+    position: absolute;
+    right: 20px;
+    bottom: 24px;
+  }
+
+  .pull-err {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.56rem;
+  }
+
+  [data-scene="pull"][data-step="2"] .pull-arrow {
+    border-top-style: solid;
+  }
+
+  [data-scene="pull"][data-step="2"] .pull-err {
+    background: var(--bg);
+    color: var(--fg);
+    border: 1.2px solid currentColor;
+  }
+
+  /* node NotReady */
+  .knodes {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+  }
+
+  .kn {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    min-width: 76px;
+    padding: 6px 8px 4px;
+    border: 2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.58rem;
+  }
+
+  .kn em {
+    position: absolute;
+    top: -16px;
+    padding: 0 0.35rem;
+    background: var(--fg);
+    color: var(--bg);
+    font-style: normal;
+  }
+
+  .kn-bad {
+    border-style: dashed;
+  }
+
+  .kn-pods {
+    display: flex;
+    gap: 4px;
+    min-height: 12px;
+  }
+
+  .kn-pods i {
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid currentColor;
+    border-radius: 4px;
+    background: var(--fg);
+    transition: opacity 400ms ease, transform 500ms var(--ease-out);
+  }
+
+  .arrive {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+
+  [data-scene="notready"]:is([data-step="1"], [data-step="2"]) .evict {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+
+  [data-scene="notready"]:is([data-step="1"], [data-step="2"]) .arrive {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-scene="notready"][data-step="2"] .kn-bad {
+    border-style: solid;
+  }
+
+  [data-scene="notready"][data-step="2"] .kn-bad em {
+    opacity: 0;
+  }
+
+  /* CPU throttling */
+  .cpu-graph {
+    position: absolute;
+    left: 0;
+    right: 30%;
+    top: 22px;
+    bottom: 10px;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    border-bottom: 1.5px solid currentColor;
+  }
+
+  .cpu-bar {
+    flex: 1;
+    height: var(--h);
+    background: var(--fg);
+    transition: height 600ms var(--ease-out);
+  }
+
+  [data-scene="throttle"][data-step="1"] .cpu-bar {
+    height: var(--free);
+  }
+
+  .cpu-limit {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 70%;
+    border-top: 2px dashed currentColor;
+    z-index: 1;
+  }
+
+  .cpu-limit em {
+    position: absolute;
+    left: 0;
+    top: -18px;
+    padding-right: 0.4rem;
+    font-style: normal;
+    font-size: 0.55rem;
+    background: var(--bg);
+  }
+
+  [data-scene="throttle"][data-step="1"] .cpu-limit {
+    opacity: 0.25;
+  }
+
+  .throttled {
+    position: absolute;
+    right: 0;
+    bottom: 26px;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.6rem;
+  }
+
+  /* etcd */
+  .etcd-db {
+    position: absolute;
+    left: 14%;
+    bottom: 24px;
+  }
+
+  .snap {
+    position: absolute;
+    left: calc(14% + 70px);
+    bottom: 26px;
+    display: grid;
+    padding: 0.25rem 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 2px 10px 2px 2px;
+    background: var(--bg);
+    font-size: 0.58rem;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: opacity 300ms ease, transform 400ms var(--ease-out);
+  }
+
+  .snap em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  [data-scene="etcd"]:is([data-step="1"], [data-step="2"]) .snap {
+    opacity: 1;
+    transform: none;
+  }
+
+  .drill {
+    position: absolute;
+    right: 0;
+    top: 6px;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.58rem;
+    opacity: 0;
+  }
+
+  [data-scene="etcd"][data-step="2"] .drill {
+    opacity: 1;
+  }
+
+  /* cert-manager */
+  .cert-card {
+    position: absolute;
+    left: 10%;
+    bottom: 26px;
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    padding: 0.4rem 0.7rem;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 0.62rem;
+  }
+
+  .cert-card b {
+    font-weight: 600;
+  }
+
+  .acme {
+    position: absolute;
+    right: 0;
+    top: 30px;
+    padding: 0.15rem 0.5rem;
+    border: 1.5px dashed currentColor;
+    font-size: 0.6rem;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  [data-scene="certm"]:is([data-step="1"], [data-step="2"]) .acme {
+    opacity: 1;
+  }
+
+  [data-scene="certm"][data-step="2"] .acme {
+    border-style: solid;
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* wrong context */
+  .ctx-badge {
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    padding: 0.1rem 0.5rem;
+    border: 1.5px solid var(--fg-3);
+    border-radius: 999px;
+    font-size: 0.55rem;
+    color: var(--fg-3);
+    transition: all 250ms ease;
+  }
+
+  [data-scene="ctx"]:is([data-step="2"], [data-step="3"]) .ctx-badge {
+    font-size: 1rem;
+    color: var(--bg);
+    background: var(--fg);
+    border-color: var(--fg);
+  }
+
+  /* docker prune */
+  .img-pile {
+    position: absolute;
+    left: 0;
+    bottom: 24px;
+    width: 55%;
+    display: flex;
+    flex-wrap: wrap-reverse;
+    gap: 3px;
+  }
+
+  .img-box {
+    width: 30px;
+    height: 16px;
+    border: 1.5px solid currentColor;
+    background: repeating-linear-gradient(90deg, var(--bg) 0 4px, var(--fg) 4px 5px);
+    transition: opacity 300ms ease calc(var(--i) * 40ms), transform 400ms ease calc(var(--i) * 40ms);
+  }
+
+  [data-scene="prune"][data-step="1"] .img-box {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.5);
+  }
+
+  .reclaim {
+    position: absolute;
+    right: 0;
+    bottom: 28px;
+    padding: 0.15rem 0.5rem;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.6rem;
+    opacity: 0;
+    transition: opacity 250ms ease 400ms;
+  }
+
+  [data-scene="prune"]:is([data-step="1"], [data-step="2"]) .reclaim {
+    opacity: 1;
+  }
+
+  /* layer cache */
+  .dockerfile {
+    top: 2px;
+    bottom: 6px;
+    font-size: 0.6rem;
+    line-height: 1.55;
+  }
+
+  .dockerfile .c-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .dockerfile b {
+    font-weight: 500;
+    color: var(--fg-3);
+  }
+
+  .c-pkg,
+  .c-copyall2 {
+    display: none !important;
+  }
+
+  [data-scene="cache"][data-step="1"] .c-copyall {
+    display: none !important;
+  }
+
+  [data-scene="cache"][data-step="1"] :is(.c-pkg, .c-copyall2) {
+    display: flex !important;
+  }
+
+  /* :latest roulette */
+  .reels {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .reel-wrap {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    font-size: 0.58rem;
+  }
+
+  .reel-wrap em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  .reel {
+    display: grid;
+    justify-items: center;
+    padding: 0.35rem 0.7rem;
+    border: 2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.62rem;
+  }
+
+  .reel b {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-size: 1.2rem;
+  }
+
+  /* port allocated */
+  .ctr {
+    position: absolute;
+    bottom: 24px;
+    display: grid;
+    padding: 0.3rem 0.6rem;
+    border: 2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.6rem;
+    transition: opacity 400ms ease, transform 400ms ease;
+  }
+
+  .ctr em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  .ctr-old {
+    left: 6%;
+  }
+
+  .ctr-new {
+    right: 6%;
+    border-style: dashed;
+  }
+
+  .socket {
+    position: absolute;
+    left: 50%;
+    bottom: 30px;
+    translate: -50% 0;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.65rem;
+  }
+
+  .port-err {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    font-size: 0.58rem;
+  }
+
+  [data-scene="port"][data-step="1"] .ctr-old {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-scene="port"][data-step="2"] .ctr-old {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  [data-scene="port"][data-step="2"] .ctr-new {
+    border-style: solid;
+  }
+
+  /* exits immediately */
+  .poof-ctr {
+    position: absolute;
+    left: 12%;
+    bottom: 24px;
+    padding: 0.4rem 0.8rem;
+    border: 2px solid currentColor;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.62rem;
+  }
+
+  .cmdline {
+    left: auto;
+    right: 0;
+    bottom: 30px;
+    font-size: 0.62rem;
+  }
+
+  /* terraform lock */
+  .tfstate {
+    position: absolute;
+    left: 6%;
+    bottom: 24px;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 0.5rem 0.7rem;
+    border: 2px solid currentColor;
+    border-radius: 2px 12px 2px 2px;
+    background: var(--bg);
+    font-size: 0.6rem;
+  }
+
+  .tf-lock {
+    font-size: 1rem;
+    transition: transform 500ms cubic-bezier(0.5, 0, 0.75, 0), opacity 500ms ease;
+  }
+
+  [data-scene="tflock"]:is([data-step="2"]) .tf-lock {
+    transform: translate(40px, 30px) rotate(90deg);
+    opacity: 0;
+  }
+
+  .lockinfo {
+    position: absolute;
+    left: calc(6% + 120px);
+    top: 6px;
+    font-size: 0.58rem;
+  }
+
+  .beach {
+    position: absolute;
+    right: 0;
+    bottom: 24px;
+    display: grid;
+    justify-items: center;
+    font-size: 0.55rem;
+  }
+
+  .beach svg {
+    display: block;
+  }
+
+  .beach em {
+    font-style: normal;
+  }
+
+  /* ---------- batch: aws, ci/cd, sre ---------- */
+  /* public s3 */
+  .s3-policy,
+  .s3-shield {
+    position: absolute;
+    top: 4px;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.6rem;
+    transition: opacity 250ms ease, color 250ms ease;
+  }
+
+  .s3-policy {
+    left: 0;
+    border: 1.5px solid currentColor;
+  }
+
+  .s3-shield {
+    right: 0;
+    background: var(--fg);
+    color: var(--bg);
+    opacity: 0;
+  }
+
+  [data-scene="s3"][data-step="2"] .s3-policy {
+    text-decoration: line-through;
+    color: var(--fg-3);
+  }
+
+  [data-scene="s3"][data-step="2"] .s3-shield {
+    opacity: 1;
+  }
+
+  .s3-bucket {
+    position: absolute;
+    right: 4%;
+    bottom: 24px;
+    display: grid;
+    justify-items: center;
+    font-size: 0.55rem;
+  }
+
+  .s3-bucket svg {
+    display: block;
+  }
+
+  .s3-bucket em {
+    font-style: normal;
+  }
+
+  .s3-bots {
+    position: absolute;
+    left: 0;
+    right: calc(4% + 90px);
+    bottom: 26px;
+    height: 14px;
+  }
+
+  .s3-bots i {
+    position: absolute;
+    left: calc(var(--k) * 20%);
+    top: 0;
+    width: 14px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--fg);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  .s3-bots i::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 4px;
+    width: 2px;
+    height: 2px;
+    background: var(--bg);
+    box-shadow: 6px 0 var(--bg);
+  }
+
+  [data-scene="s3"][data-step="0"] .s3-bots i:nth-child(-n + 2),
+  [data-scene="s3"][data-step="1"] .s3-bots i {
+    opacity: 1;
+  }
+
+  /* spot */
+  .spot-box {
+    position: absolute;
+    bottom: 24px;
+    display: grid;
+    justify-items: center;
+    padding: 0.3rem 0.6rem;
+    border: 2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.58rem;
+    transition: transform 600ms var(--ease-out), opacity 500ms ease;
+  }
+
+  .spot-box b {
+    font-weight: 600;
+  }
+
+  .spot-box em {
+    padding: 0 0.3rem;
+    background: var(--fg);
+    color: var(--bg);
+    font-style: normal;
+  }
+
+  .spot-a {
+    left: 8%;
+  }
+
+  .spot-b {
+    right: 8%;
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+
+  [data-scene="spot"][data-step="2"] .spot-a {
+    opacity: 0;
+    transform: translateY(-70px);
+  }
+
+  [data-scene="spot"][data-step="2"] .spot-b {
+    opacity: 1;
+    transform: none;
+  }
+
+  .spot-clock {
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    translate: -50% 0;
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 1.8rem;
+    line-height: 1;
+    opacity: 0;
+  }
+
+  [data-scene="spot"][data-step="1"] .spot-clock {
+    opacity: 1;
+  }
+
+  /* route 53 ttl */
+  .ttl-rec {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    padding: 0.15rem 0.5rem;
+    border: 1.5px solid currentColor;
+    font-size: 0.58rem;
+    white-space: pre;
+  }
+
+  .ttl-res {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .ttl-r {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    font-size: 0.55rem;
+  }
+
+  .ttl-r b {
+    padding: 0.2rem 0.4rem;
+    border: 1.5px solid currentColor;
+    font-weight: 500;
+  }
+
+  .ttl-r em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  .ttl-r .ttl-new {
+    display: none;
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-scene="ttl"][data-step="1"] .ttl-r:nth-child(5) .ttl-old,
+  [data-scene="ttl"][data-step="2"] .ttl-r:not(:nth-child(3)) .ttl-old {
+    display: none;
+  }
+
+  [data-scene="ttl"][data-step="1"] .ttl-r:nth-child(5) .ttl-new,
+  [data-scene="ttl"][data-step="2"] .ttl-r:not(:nth-child(3)) .ttl-new {
+    display: block;
+  }
+
+  /* cloudwatch logs */
+  .cw-stream {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 56%;
+    overflow: hidden;
+    padding-left: 8px;
+    border-left: 2px solid currentColor;
+    font-family: var(--mono);
+    font-size: 0.55rem;
+    line-height: 1.5;
+    mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+  }
+
+  .cw-roll,
+  .cw-line {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .cw-debug {
+    color: var(--fg-3);
+  }
+
+  [data-scene="cwlogs"][data-step="2"] .cw-debug {
+    display: none;
+  }
+
+  .cw-cost {
+    position: absolute;
+    right: 0;
+    bottom: 10px;
+    display: grid;
+    justify-items: end;
+    font-size: 0.55rem;
+    text-align: right;
+  }
+
+  .cw-cost em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  .cw-cost b {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 1.9rem;
+    line-height: 1;
+  }
+
+  /* auto scaling */
+  .asg-meter {
+    position: absolute;
+    left: 0;
+    bottom: 24px;
+    display: flex;
+    align-items: flex-end;
+    width: 22px;
+    height: 80px;
+    border: 1.5px solid currentColor;
+  }
+
+  .asg-meter span {
+    width: 100%;
+    height: 15%;
+    background: var(--fg);
+    transition: height 500ms var(--ease-out);
+  }
+
+  [data-scene="asg"][data-step="1"] .asg-meter span {
+    height: 100%;
+  }
+
+  [data-scene="asg"][data-step="2"] .asg-meter span {
+    height: 10%;
+  }
+
+  .asg-fleet {
+    position: absolute;
+    left: 40px;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    flex-wrap: wrap-reverse;
+    gap: 4px;
+  }
+
+  .asg-fleet i {
+    width: 20px;
+    height: 20px;
+    border: 2px solid currentColor;
+    background: var(--fg);
+    opacity: 0;
+    transform: translateY(-12px);
+    transition: opacity 300ms ease calc(var(--k) * 60ms), transform 400ms var(--ease-out) calc(var(--k) * 60ms);
+  }
+
+  .asg-fleet i:nth-child(-n + 2),
+  [data-scene="asg"]:is([data-step="2"], [data-step="3"]) .asg-fleet i {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-scene="asg"][data-step="1"] .asg-fleet i:nth-child(-n + 2) {
+    background: repeating-linear-gradient(45deg, var(--fg) 0 3px, var(--bg) 3px 5px);
+  }
+
+  .asg-cron {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    padding: 0.1rem 0.5rem;
+    border: 1.5px solid currentColor;
+    font-size: 0.58rem;
+    opacity: 0;
+  }
+
+  [data-scene="asg"][data-step="3"] .asg-cron {
+    opacity: 1;
+  }
+
+  /* jenkins */
+  .jk-head {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 4px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.6rem;
+  }
+
+  .jk-head b {
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 500;
+  }
+
+  .jk-grid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 26px;
+    bottom: 6px;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+
+  .jk-grid i {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border: 1.5px solid currentColor;
+    font-style: normal;
+    font-size: 0.5rem;
+    white-space: nowrap;
+    transition: opacity 300ms ease;
+  }
+
+  [data-scene="jenkins"][data-step="1"] .jk-grid i:is(:nth-child(2), :nth-child(5), :nth-child(6), :nth-child(9), :nth-child(11)) {
+    border-style: dashed;
+    text-decoration: line-through;
+    background: repeating-linear-gradient(45deg, transparent 0 4px, var(--fg-3) 4px 5px);
+  }
+
+  [data-scene="jenkins"][data-step="2"] .jk-grid i {
+    border-style: dashed;
+    opacity: 0.3;
+  }
+
+  /* green pipeline */
+  .gp-stages {
+    position: absolute;
+    left: 0;
+    top: 6px;
+    display: flex;
+    gap: 14px;
+  }
+
+  .gp-st {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    font-size: 0.55rem;
+  }
+
+  .gp-st b {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.7rem;
+  }
+
+  .gp-st em {
+    font-style: normal;
+  }
+
+  .gp-st + .gp-st::before {
+    content: "";
+    position: absolute;
+    right: 100%;
+    top: 11px;
+    width: 14px;
+    border-top: 2px solid currentColor;
+  }
+
+  [data-scene="green"][data-step="3"] .gp-st:last-child b {
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  .gp-code {
+    right: auto;
+    bottom: 6px;
+    font-size: 0.6rem;
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+
+  [data-scene="green"]:is([data-step="2"], [data-step="3"]) .gp-code {
+    opacity: 1;
+  }
+
+  .gp-site {
+    position: absolute;
+    right: 0;
+    bottom: 6px;
+    display: grid;
+    justify-items: center;
+    padding: 0.3rem 0.7rem;
+    border: 2px solid currentColor;
+    font-size: 0.55rem;
+  }
+
+  .gp-site em {
+    font-style: normal;
+  }
+
+  .gp-site b {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  [data-scene="green"]:is([data-step="1"], [data-step="2"]) .gp-site {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* merge queue */
+  .mq-label {
+    position: absolute;
+    left: 0;
+    top: 6px;
+    font-size: 0.58rem;
+    color: var(--fg-3);
+  }
+
+  .mq-q {
+    position: absolute;
+    left: 0;
+    right: 58px;
+    bottom: 24px;
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 4px;
+  }
+
+  .mq-pr {
+    padding: 0.25rem 0.3rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.52rem;
+    white-space: nowrap;
+    transition: opacity 300ms ease;
+  }
+
+  .mq-pr.mq-you {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-scene="mergeq"][data-step="1"] .mq-pr:nth-child(2) {
+    border-style: dashed;
+    text-decoration: line-through;
+  }
+
+  [data-scene="mergeq"][data-step="2"] .mq-you {
+    order: 9;
+  }
+
+  [data-scene="mergeq"][data-step="3"] .mq-pr:not(.mq-you) {
+    opacity: 0;
+  }
+
+  .mq-main {
+    position: absolute;
+    right: 0;
+    bottom: 24px;
+    padding: 0.3rem 0.6rem;
+    border: 2px solid currentColor;
+    font-size: 0.62rem;
+    font-weight: 600;
+  }
+
+  /* ci cache miss */
+  .cm-key {
+    position: absolute;
+    left: 0;
+    top: 6px;
+    font-size: 0.6rem;
+  }
+
+  .cm-key b {
+    padding: 0 0.3rem;
+    border: 1.2px solid currentColor;
+    font-weight: 500;
+  }
+
+  .cm-hit {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    padding: 0 0.5rem;
+    border: 1.5px solid var(--fg);
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.6rem;
+  }
+
+  [data-scene="cimiss"]:is([data-step="1"], [data-step="2"]) .cm-hit {
+    background: var(--bg);
+    color: var(--fg);
+    border-style: dashed;
+  }
+
+  .cm-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 34px;
+    height: 16px;
+    border: 1.5px solid currentColor;
+  }
+
+  .cm-fill {
+    display: block;
+    width: 14%;
+    height: 100%;
+    background: var(--fg);
+    transition: width 700ms var(--ease-out);
+  }
+
+  [data-scene="cimiss"][data-step="2"] .cm-fill {
+    width: 97%;
+  }
+
+  [data-scene="cimiss"][data-step="3"] .cm-fill {
+    width: 21%;
+  }
+
+  .cm-time,
+  .cm-axis {
+    position: absolute;
+    bottom: 12px;
+    font-size: 0.6rem;
+  }
+
+  .cm-time {
+    left: 0;
+  }
+
+  .cm-axis {
+    right: 0;
+    color: var(--fg-3);
+  }
+
+  /* error budget */
+  .eb-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: 0.6rem;
+  }
+
+  .eb-label em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  .eb-label b {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 1.3rem;
+  }
+
+  .eb-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 28px;
+    height: 26px;
+    padding: 3px;
+    border: 2px solid currentColor;
+  }
+
+  .eb-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--fg);
+    transition: width 800ms var(--ease-out);
+  }
+
+  [data-scene="budget"][data-step="1"] .eb-fill {
+    width: 12%;
+  }
+
+  [data-scene="budget"][data-step="2"] .eb-fill {
+    width: 0;
+  }
+
+  .eb-slo {
+    position: absolute;
+    left: 0;
+    bottom: 6px;
+    font-size: 0.55rem;
+    color: var(--fg-3);
+  }
+
+  .eb-freeze {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    translate: -50% 0;
+    rotate: -6deg;
+    padding: 0.2rem 0.7rem;
+    border: 2.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 200ms ease 500ms;
+  }
+
+  [data-scene="budget"][data-step="2"] .eb-freeze {
+    opacity: 1;
+  }
+
+  /* alert fatigue */
+  .af-phone {
+    position: absolute;
+    left: 6%;
+    bottom: 6px;
+    width: 46px;
+    height: 84px;
+    border: 2.5px solid currentColor;
+    border-radius: 9px;
+    background: var(--bg);
+  }
+
+  .af-phone::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    translate: -50% 0;
+    width: 12px;
+    height: 2px;
+    background: currentColor;
+  }
+
+  .af-badge {
+    position: absolute;
+    left: 24px;
+    top: -10px;
+    min-width: 22px;
+    padding: 0 0.35rem;
+    border: 2px solid var(--bg);
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.6rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .af-stack {
+    position: absolute;
+    left: calc(6% + 84px);
+    right: 0;
+    top: 2px;
+    bottom: 4px;
+  }
+
+  .af-card {
+    position: absolute;
+    left: calc(var(--k) * 10px);
+    top: calc(var(--k) * 12px);
+    padding: 0.12rem 0.45rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.52rem;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 200ms ease calc(var(--k) * 50ms), transform 300ms ease calc(var(--k) * 50ms);
+  }
+
+  [data-scene="fatigue"]:is([data-step="1"], [data-step="2"]) .af-card,
+  [data-scene="fatigue"][data-step="3"] .af-keep {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-scene="fatigue"][data-step="2"] .af-card.af-real {
+    z-index: 2;
+    background: var(--fg);
+    color: var(--bg);
+    transform: translateX(-14px);
+  }
+
+  /* counting nines */
+  .nn-num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 2.6rem;
+    line-height: 1;
+  }
+
+  .nn-down {
+    position: absolute;
+    right: 0;
+    top: 6px;
+    display: grid;
+    justify-items: end;
+    font-size: 0.58rem;
+  }
+
+  .nn-down em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  .nn-down b {
+    font-size: 0.85rem;
+  }
+
+  .nn-cap {
+    position: absolute;
+    left: 0;
+    bottom: 30px;
+    font-size: 0.55rem;
+    color: var(--fg-3);
+  }
+
+  .nn-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    height: 14px;
+    border: 1.5px solid currentColor;
+  }
+
+  .nn-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(90deg, var(--fg) 0 3px, transparent 3px 5px);
+    transition: width 600ms var(--ease-out);
+  }
+
+  [data-scene="nines"]:is([data-step="1"], [data-step="4"]) .nn-fill {
+    width: 38%;
+  }
+
+  [data-scene="nines"][data-step="2"] .nn-fill {
+    width: 14%;
+  }
+
+  [data-scene="nines"][data-step="3"] .nn-fill {
+    width: 4%;
+  }
+
+  /* blameless postmortem */
+  .pm-doc {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 2px;
+    bottom: 4px;
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    padding: 0.4rem 0.7rem;
+    border: 1.5px solid currentColor;
+    border-radius: 2px 14px 2px 2px;
+    font-size: 0.6rem;
+  }
+
+  .pm-doc > b {
+    font-weight: 600;
+  }
+
+  .pm-l {
+    display: block;
+    width: 70%;
+    height: 5px;
+    background: var(--fg-3);
+    opacity: 0.5;
+  }
+
+  .pm-l.pm-s {
+    width: 45%;
+  }
+
+  [data-scene="postmortem"]:is([data-step="1"], [data-step="2"]) .pm-root span {
+    text-decoration: line-through;
+  }
+
+  .pm-stamp {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    rotate: -8deg;
+    padding: 0.15rem 0.5rem;
+    border: 2.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  [data-scene="postmortem"]:not([data-step="0"]) .pm-stamp {
+    opacity: 1;
+  }
+
+  [data-scene="postmortem"][data-step="3"] .pm-stamp {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* runbook */
+  .rb-doc {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    bottom: 4px;
+    width: 64%;
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: 0.4rem 0.7rem;
+    border: 1.5px solid currentColor;
+    border-radius: 2px 14px 2px 2px;
+    font-size: 0.6rem;
+  }
+
+  .rb-doc em {
+    font-style: normal;
+    font-size: 0.55rem;
+    color: var(--fg-3);
+  }
+
+  .rb-steps {
+    white-space: pre-line;
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+
+  [data-scene="runbook"]:not([data-step="0"]) .rb-steps {
+    opacity: 1;
+  }
+
+  .rb-dave {
+    position: absolute;
+    right: 3%;
+    bottom: 6px;
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    font-size: 0.58rem;
+  }
+
+  .rb-dave svg {
+    display: block;
+    transition: opacity 400ms ease;
+  }
+
+  .rb-dave em {
+    padding: 0 0.4rem;
+    border: 1.5px solid var(--fg);
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-style: normal;
+    white-space: nowrap;
+  }
+
+  [data-scene="runbook"][data-step="2"] .rb-dave svg {
+    opacity: 0.3;
+  }
+
+  [data-scene="runbook"][data-step="2"] .rb-dave em {
+    border-style: dashed;
+    background: var(--bg);
+    color: var(--fg);
+  }
+
+  /* ---------- batch: security, linux, terraform ---------- */
+  /* tls countdown */
+  .tlc-num {
+    position: absolute;
+    left: 0;
+    bottom: 8px;
+    display: grid;
+    line-height: 1;
+  }
+
+  .tlc-num b {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 2.8rem;
+  }
+
+  .tlc-num em {
+    font-style: normal;
+    font-size: 0.58rem;
+    color: var(--fg-3);
+  }
+
+  .tlc-browser {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    bottom: 6px;
+    width: 60%;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    border: 2px solid currentColor;
+    border-radius: 6px;
+    font-size: 0.58rem;
+  }
+
+  .tlc-bar {
+    padding: 0.2rem 0.5rem;
+    border-bottom: 1.5px solid currentColor;
+  }
+
+  .tlc-body {
+    display: grid;
+    place-items: center;
+    padding: 0.3rem;
+    text-align: center;
+  }
+
+  [data-scene="tlscd"][data-step="2"] .tlc-body {
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  /* log4shell */
+  .l4j-field {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 0.2rem 0.5rem;
+    border: 1.5px solid currentColor;
+    font-size: 0.6rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .l4j-app {
+    position: absolute;
+    left: 6%;
+    bottom: 24px;
+    display: grid;
+    justify-items: center;
+    padding: 0.3rem 0.6rem;
+    border: 2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.58rem;
+  }
+
+  .l4j-app em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  .l4j-call {
+    position: absolute;
+    left: calc(6% + 96px);
+    right: 104px;
+    bottom: 40px;
+    border-top: 2px dashed currentColor;
+  }
+
+  .l4j-evil {
+    position: absolute;
+    right: 0;
+    bottom: 24px;
+    padding: 0.3rem 0.6rem;
+    border: 2px dashed currentColor;
+    font-size: 0.58rem;
+  }
+
+  .l4j-call,
+  .l4j-evil,
+  .l4j-jars {
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  [data-scene="log4j"]:is([data-step="1"], [data-step="2"]) :is(.l4j-call, .l4j-evil) {
+    opacity: 1;
+  }
+
+  [data-scene="log4j"][data-step="1"] .l4j-evil {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .l4j-jars {
+    position: absolute;
+    right: 0;
+    top: 32px;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.58rem;
+  }
+
+  [data-scene="log4j"]:is([data-step="2"], [data-step="3"]) .l4j-jars {
+    opacity: 1;
+  }
+
+  /* mfa fatigue */
+  .mfa-phone {
+    position: absolute;
+    left: 6%;
+    bottom: 6px;
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 92px;
+    padding: 4px;
+    border: 2.5px solid currentColor;
+    border-radius: 10px;
+    font-size: 0.55rem;
+    text-align: center;
+  }
+
+  [data-scene="mfa"][data-step="2"] .mfa-phone {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-scene="mfa"][data-step="3"] .mfa-screen {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 1.7rem;
+  }
+
+  .mfa-stack {
+    position: absolute;
+    left: calc(6% + 80px);
+    right: 0;
+    top: 2px;
+    bottom: 4px;
+  }
+
+  .mfa-push {
+    position: absolute;
+    left: calc(var(--k) * 10px);
+    top: calc(var(--k) * 14px);
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.15rem 0.45rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.55rem;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 200ms ease calc(var(--k) * 60ms), transform 300ms ease calc(var(--k) * 60ms);
+  }
+
+  .mfa-push b {
+    padding: 0 0.3rem;
+    background: var(--fg);
+    color: var(--bg);
+    font-weight: 500;
+  }
+
+  [data-scene="mfa"]:is([data-step="1"], [data-step="2"]) .mfa-push {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-scene="mfa"][data-step="2"] .mfa-push:last-child {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* dependency confusion */
+  .dpc-npm {
+    position: absolute;
+    left: 50%;
+    top: 4px;
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    font-size: 0.58rem;
+  }
+
+  .dpc-npm em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  .dpc-npm b {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+
+  .dpc-reg {
+    position: absolute;
+    bottom: 24px;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 0.3rem 0.6rem;
+    border: 2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.58rem;
+    transition: background 250ms ease, color 250ms ease;
+  }
+
+  .dpc-int {
+    left: 0;
+  }
+
+  .dpc-pub {
+    right: 0;
+  }
+
+  [data-scene="depconf"]:is([data-step="1"], [data-step="2"]) .dpc-pub,
+  [data-scene="depconf"][data-step="3"] .dpc-int {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .dpc-script {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    translate: -50% 0;
+    padding: 0.1rem 0.4rem;
+    border: 1.5px dashed currentColor;
+    font-size: 0.5rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+
+  [data-scene="depconf"][data-step="2"] .dpc-script {
+    opacity: 1;
+  }
+
+  /* chmod 777 */
+  .chm-perm {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.6rem;
+  }
+
+  .chm-perm b {
+    padding: 0.1rem 0.4rem;
+    border: 1.5px solid currentColor;
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+  }
+
+  .chm-users {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .chm-u {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    font-size: 0.55rem;
+    opacity: 0.3;
+    transition: opacity 300ms ease;
+  }
+
+  .chm-u i {
+    width: 18px;
+    height: 18px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+  }
+
+  [data-scene="chmod"]:is([data-step="1"], [data-step="2"]) .chm-u,
+  [data-scene="chmod"][data-step="3"] .chm-u:first-child {
+    opacity: 1;
+  }
+
+  [data-scene="chmod"][data-step="2"] .chm-u:not(:first-child) i {
+    background: var(--fg);
+  }
+
+  /* ssh host key */
+  .hk-fp {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.55rem;
+  }
+
+  .hk-fp b {
+    padding: 0.1rem 0.4rem;
+    border: 1.5px solid currentColor;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .hk-fp em {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-style: normal;
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  [data-scene="hostkey"][data-step="1"] .hk-fp b:last-child {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* cron in utc */
+  .utc-clocks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 4px;
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .utc-c {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 0.3rem 0.8rem;
+    border: 2px solid currentColor;
+    font-size: 0.55rem;
+  }
+
+  .utc-c b {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .utc-c em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  [data-scene="cronutc"]:is([data-step="1"], [data-step="2"]) .utc-c:last-child {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-scene="cronutc"]:is([data-step="1"], [data-step="2"]) .utc-c:last-child em {
+    color: inherit;
+  }
+
+  .utc-peak {
+    position: absolute;
+    left: 50%;
+    bottom: 34px;
+    translate: -50% 0;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.58rem;
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+
+  [data-scene="cronutc"][data-step="2"] .utc-peak {
+    opacity: 1;
+  }
+
+  .utc-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 6px;
+    padding: 0.1rem 0.5rem;
+    border: 1.5px solid currentColor;
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* it pings */
+  .png-host {
+    position: absolute;
+    bottom: 24px;
+    padding: 0.3rem 0.6rem;
+    border: 2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.58rem;
+  }
+
+  .png-you {
+    left: 0;
+  }
+
+  .png-srv {
+    right: 0;
+  }
+
+  .png-lanes {
+    position: absolute;
+    left: 62px;
+    right: 90px;
+    top: 10px;
+    bottom: 30px;
+    display: grid;
+    align-content: space-around;
+  }
+
+  .png-lane {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 2px;
+    border-top: 2px dashed currentColor;
+    font-size: 0.55rem;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  .png-lane b {
+    padding: 0 0.3rem;
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-scene="icmp"]:is([data-step="1"], [data-step="2"], [data-step="3"]) .png-icmp,
+  [data-scene="icmp"]:is([data-step="2"], [data-step="3"]) .png-tcp {
+    opacity: 1;
+  }
+
+  [data-scene="icmp"][data-step="3"] .png-tcp {
+    border-top-style: solid;
+  }
+
+  .png-wall {
+    position: absolute;
+    left: 60%;
+    top: 54px;
+    bottom: 24px;
+    width: 10px;
+    border: 1.5px solid currentColor;
+    background: repeating-linear-gradient(0deg, var(--fg) 0 4px, var(--bg) 4px 7px);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  [data-scene="icmp"][data-step="2"] .png-wall {
+    opacity: 1;
+  }
+
+  /* tail -f */
+  .tlf-files {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    display: grid;
+    gap: 5px;
+    font-size: 0.55rem;
+  }
+
+  .tlf-f {
+    padding: 0.15rem 0.45rem;
+    border: 1.5px solid currentColor;
+    border-radius: 2px 8px 2px 2px;
+    white-space: nowrap;
+  }
+
+  .tlf-new {
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  [data-scene="tailf"]:is([data-step="2"], [data-step="3"]) .tlf-new {
+    opacity: 1;
+  }
+
+  [data-scene="tailf"][data-step="3"] .tlf-new {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .tlf-term {
+    left: 100px;
+    right: 0;
+    top: 4px;
+    bottom: 6px;
+  }
+
+  .tlf-term .t-row {
+    white-space: pre-wrap;
+  }
+
+  [data-scene="tailf"][data-step="3"] .tlf-cur {
+    display: none;
+  }
+
+  /* rm -rf */
+  .rmr-tree {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .rmr-d {
+    padding: 0.2rem 0.4rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.55rem;
+    transition: opacity 300ms ease calc(var(--k) * 90ms), transform 400ms ease calc(var(--k) * 90ms);
+  }
+
+  [data-scene="rmrf"][data-step="1"] .rmr-d:nth-child(-n + 3),
+  [data-scene="rmrf"][data-step="2"] .rmr-d {
+    opacity: 0;
+    transform: translateY(14px) rotate(10deg);
+  }
+
+  /* p4d.24xlarge */
+  .gpu-sel {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.2rem 0.5rem;
+    border: 1.5px solid currentColor;
+    font-size: 0.62rem;
+  }
+
+  .gpu-sel::after {
+    content: "▾";
+  }
+
+  .gpu-chips {
+    position: absolute;
+    left: 0;
+    bottom: 8px;
+    display: grid;
+    grid-template-columns: repeat(4, 22px);
+    gap: 4px;
+  }
+
+  .gpu-chips i {
+    height: 22px;
+    border: 2px solid currentColor;
+    background: repeating-linear-gradient(90deg, var(--fg) 0 2px, transparent 2px 4px);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity 250ms ease calc(var(--k) * 50ms), transform 300ms ease calc(var(--k) * 50ms);
+  }
+
+  [data-scene="gpu"]:is([data-step="1"], [data-step="2"]) .gpu-chips i {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-scene="gpu"][data-step="3"] .gpu-chips i {
+    opacity: 0.25;
+    transform: none;
+  }
+
+  .gpu-cost {
+    position: absolute;
+    right: 0;
+    bottom: 8px;
+    display: grid;
+    justify-items: end;
+    font-size: 0.55rem;
+  }
+
+  .gpu-cost b {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 1.9rem;
+    line-height: 1;
+  }
+
+  .gpu-cost em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  /* terraform plan */
+  .tfp-plan {
+    top: 4px;
+    bottom: 6px;
+    font-size: 0.58rem;
+    line-height: 1.6;
+  }
+
+  .tfp-sum {
+    margin-top: 0.3rem;
+    font-weight: 600;
+  }
+
+  [data-scene="tfplan"][data-step="2"] .tfp-plan {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .tfp-big {
+    position: absolute;
+    right: 12px;
+    top: 8px;
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  [data-scene="tfplan"][data-step="2"] .tfp-big {
+    color: var(--bg);
+  }
+
+  /* count index shift */
+  .tfc-code {
+    position: absolute;
+    left: 0;
+    top: 4px;
+    padding: 0.1rem 0.45rem;
+    border: 1.5px solid currentColor;
+    font-family: var(--mono);
+    font-size: 0.58rem;
+  }
+
+  .tfc-boxes {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .tfc-box {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-width: 70px;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.58rem;
+    transition: opacity 250ms ease;
+  }
+
+  .tfc-box em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
+  .tfc-box b {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  [data-scene="tfcount"]:is([data-step="1"], [data-step="2"]) .tfc-box:nth-child(2) {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-scene="tfcount"]:is([data-step="1"], [data-step="2"]) .tfc-box:nth-child(2) em {
+    color: inherit;
+  }
+
+  [data-scene="tfcount"]:is([data-step="1"], [data-step="2"]) .tfc-box:nth-child(3),
+  [data-scene="tfcount"][data-step="3"] .tfc-box:nth-child(2) {
+    border-style: dashed;
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+
+  /* provider upgrade */
+  .tpv-code {
+    top: 4px;
+    right: auto;
+    bottom: auto;
+    font-size: 0.6rem;
+  }
+
+  .tpv-err {
+    position: absolute;
+    left: 0;
+    bottom: 8px;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.6rem;
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+
+  [data-scene="tfprov"][data-step="2"] .tpv-err {
+    opacity: 1;
+  }
+
+  .tpv-ver {
+    position: absolute;
+    right: 0;
+    bottom: 8px;
+    display: grid;
+    justify-items: end;
+    font-size: 0.55rem;
+  }
+
+  .tpv-ver b {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .tpv-ver em {
+    font-style: normal;
+    color: var(--fg-3);
+  }
+
   /* ============ Motion ============ */
   @media (prefers-reduced-motion: no-preference) {
     .blink {
@@ -5707,6 +8737,80 @@ $ vim pod.yaml   <span class="muted"># send help</span></pre>
       animation: shake 0.14s linear 4;
     }
 
+    [data-scene="exits"][data-step="0"] .poof-ctr,
+    [data-scene="exits"][data-step="1"] .poof-ctr {
+      animation: poof 1.6s ease-in-out infinite;
+    }
+    [data-scene="latest"][data-step="0"] .reel b {
+      animation: reel 0.9s steps(1) infinite;
+    }
+    [data-scene="pull"][data-step="0"] .pull-pod {
+      animation: shake 0.16s linear infinite;
+    }
+    [data-scene="throttle"][data-step="0"] .throttled {
+      animation: led 1.2s steps(1) infinite;
+    }
+    [data-scene="tflock"]:is([data-step="0"], [data-step="1"]) .beach {
+      animation: catbob 2.4s ease-in-out infinite;
+    }
+    [data-scene="port"][data-step="0"] .ctr-new {
+      animation: shake 0.16s linear 4;
+    }
+
+    [data-scene="s3"]:is([data-step="0"], [data-step="1"]) .s3-bots i {
+      animation: s3walk 1.4s ease-in-out calc(var(--k) * -0.28s) infinite;
+    }
+    [data-scene="s3"][data-step="1"] .s3-bots i {
+      animation-duration: 0.6s;
+    }
+    [data-scene="spot"][data-step="1"] .spot-a {
+      animation: shake 0.16s linear infinite;
+    }
+    [data-scene="spot"][data-step="1"] .spot-clock {
+      animation: led 1s steps(1) infinite;
+    }
+    [data-scene="cwlogs"] .cw-roll {
+      animation: cwroll 6s linear infinite;
+    }
+    [data-scene="cwlogs"][data-step="1"] .cw-roll {
+      animation-duration: 2s;
+    }
+    [data-scene="asg"][data-step="1"] .asg-fleet i:nth-child(-n + 2) {
+      animation: shake 0.16s linear infinite;
+    }
+    [data-scene="fatigue"][data-step="1"] .af-badge {
+      animation: afpulse 0.7s ease-in-out infinite;
+    }
+    [data-scene="budget"][data-step="2"] .eb-freeze {
+      animation: ebstamp 400ms cubic-bezier(0.3, 1.6, 0.5, 1) 500ms both;
+    }
+
+    [data-scene="tlscd"][data-step="1"] .tlc-num b {
+      animation: led 1s steps(1) infinite;
+    }
+    [data-scene="log4j"][data-step="1"] .l4j-call {
+      animation: led 0.6s steps(1) infinite;
+    }
+    [data-scene="mfa"][data-step="1"] .mfa-push:last-child,
+    [data-scene="mfa"][data-step="1"] .mfa-phone {
+      animation: shake 0.16s linear infinite;
+    }
+    [data-scene="hostkey"][data-step="1"] .term {
+      animation: shake 0.16s linear 4;
+    }
+    .tlf-cur {
+      animation: led 1s steps(1) infinite;
+    }
+    [data-scene="rmrf"][data-step="1"] .term {
+      animation: shake 0.16s linear infinite;
+    }
+    [data-scene="gpu"][data-step="2"] .gpu-cost b {
+      animation: led 1.2s steps(1) infinite;
+    }
+    [data-scene="icmp"][data-step="2"] .png-tcp b {
+      animation: led 0.8s steps(1) infinite;
+    }
+
     :global(.js) .scenes:not(.is-visible) * {
       animation-play-state: paused;
     }
@@ -5970,4 +9074,14 @@ $ vim pod.yaml   <span class="muted"># send help</span></pre>
   /* iptables vs eBPF */
   @keyframes crawl { from { transform: translateY(0); } to { transform: translateY(70px); } }
   @keyframes hop-in { 0% { opacity: 0; transform: translateY(-10px); } 30% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+  /* batch: k8s, docker, terraform */
+  @keyframes poof { 0% { opacity: 0; transform: scale(0.6); } 20%, 45% { opacity: 1; transform: none; } 70%, 100% { opacity: 0; transform: scale(1.3); filter: blur(2px); } }
+  @keyframes reel { 50% { translate: 0 -2px; opacity: 0.6; } }
+
+  /* batch: aws, ci/cd, sre */
+  @keyframes s3walk { 50% { transform: translate(10px, -2px); } }
+  @keyframes cwroll { to { transform: translateY(-50%); } }
+  @keyframes afpulse { 50% { transform: scale(1.25); } }
+  @keyframes ebstamp { from { opacity: 0; scale: 1.8; } to { opacity: 1; scale: 1; } }
 </style>
