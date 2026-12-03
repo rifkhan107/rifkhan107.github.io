@@ -1755,6 +1755,168 @@ if (scenesRoot) {
       btn.textContent = st.next;
     });
   }
+
+  // Step-through scenes: each click moves to the next step and updates text.
+  const stepper = (
+    name: string,
+    steps: { line?: string; status: string; hint: string; next: string; extra?: (el: HTMLElement) => void }[],
+    lineSel?: string,
+    onStep?: (el: HTMLElement, step: number) => void,
+  ) => {
+    const el = scenesRoot.querySelector<HTMLElement>(`[data-scene="${name}"]`);
+    if (!el) return;
+    const btn = el.querySelector<HTMLButtonElement>(`[data-${name}-btn]`)!;
+    const status = el.querySelector<HTMLElement>(`[data-${name}-status]`)!;
+    const hint = el.querySelector<HTMLElement>(`[data-${name}-hint]`)!;
+    const line = lineSel ? el.querySelector<HTMLElement>(lineSel) : null;
+    btn.addEventListener("click", () => {
+      const step = (Number(el.dataset.step) + 1) % steps.length;
+      const st = steps[step];
+      el.dataset.step = String(step);
+      status.textContent = st.status;
+      hint.textContent = st.hint;
+      btn.textContent = st.next;
+      if (line && st.line !== undefined) line.textContent = st.line;
+      onStep?.(el, step);
+    });
+  };
+
+  /* 50. Exiting vim. */
+  let vimTries = 0;
+  stepper(
+    "vim",
+    [
+      { line: "-- INSERT --", status: "vim notes.txt", hint: "just trying to leave", next: "Press Esc" },
+      { line: ":q", status: "vim notes.txt", hint: "that should do it", next: "Enter" },
+      { line: "E37: No write since last change (add ! to override)", status: "vim: still here", hint: "it wants an exclamation mark", next: "Ctrl+C" },
+      { line: "Type  :qa!  and press <Enter> to abandon all changes", status: "vim: helpful, for once", hint: "follow the instructions", next: ":qa! Enter" },
+      { line: "[Process exited 0]", status: "vim: exited after 2 years", hint: "tell no one", next: "Open vim again" },
+    ],
+    "[data-vim-line]",
+    (el, step) => {
+      if (step > 0) el.querySelector<HTMLElement>("[data-vim-count]")!.textContent = String(++vimTries);
+    },
+  );
+
+  /* 51. OOM killer: it always chooses the database. */
+  const oom = scenesRoot.querySelector<HTMLElement>('[data-scene="oom"]');
+  if (oom) {
+    const btn = oom.querySelector<HTMLButtonElement>("[data-oom-btn]")!;
+    const status = oom.querySelector<HTMLElement>("[data-oom-status]")!;
+    const hint = oom.querySelector<HTMLElement>("[data-oom-hint]")!;
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      oom.dataset.phase = "hunting";
+      status.textContent = "free -h: 32G of 32G used";
+      hint.textContent = "the oom-killer is choosing…";
+      later("oom", 1100, () => {
+        oom.dataset.phase = "killed";
+        status.textContent = "free -h: 24.9G of 32G used";
+        hint.textContent = "it chose the database. chrome lives on.";
+      });
+      later("oom", 4200, () => {
+        oom.dataset.phase = "full";
+        status.textContent = "free -h: 31.8G of 32G used";
+        hint.textContent = "postgres restarted. chrome opened 40 more tabs.";
+        btn.disabled = false;
+      });
+    });
+  }
+
+  /* 52. Disk full. */
+  stepper(
+    "disk",
+    [
+      { status: "df -h /: 100% used", hint: "the app crashed writing a log", next: "Find the culprit" },
+      { status: "du: /var/log/debug.log is 47G", hint: "there it is", next: "truncate -s 0 debug.log" },
+      { status: "df -h /: 12% used", hint: "who turned on DEBUG in prod?", next: "Reset" },
+    ],
+    undefined,
+    (el, step) => {
+      const u = ["100%", "100%", "12%"][step];
+      el.querySelector<HTMLElement>("[data-disk-fill]")!.style.setProperty("--u", u);
+      el.querySelector<HTMLElement>("[data-disk-pct]")!.textContent = u;
+    },
+  );
+
+  /* 53. Zombies: you can't kill what's already dead. */
+  stepper("zombie", [
+    { status: "ps: 3 processes in state Z", hint: "they are already dead", next: "kill -9 the zombies" },
+    { status: "kill -9: nothing happened", hint: "you can't kill what's already dead", next: "kill the parent" },
+    { status: "reaped by PID 1. ps is clean.", hint: "fix the parent: handle SIGCHLD", next: "Reset" },
+  ]);
+
+  /* 54. sudo make me a sandwich. */
+  stepper(
+    "sudo",
+    [
+      { status: "$ make me a sandwich", hint: "ask nicely, as root", next: "sudo make me a sandwich" },
+      { status: "$ sudo make me a sandwich", hint: "with great power…", next: "Try it as the intern" },
+      { status: "intern is not in the sudoers file", hint: "this incident will be reported. to whom? nobody knows.", next: "Start over" },
+    ],
+    undefined,
+    (el, step) => {
+      const cmd = ["$ make me a sandwich", "$ sudo make me a sandwich", "intern$ sudo make me a sandwich"][step];
+      const out = ["What? Make it yourself.", "Okay.", "intern is not in the sudoers file. This incident will be reported."][step];
+      el.querySelector<HTMLElement>("[data-sudo-cmd]")!.textContent = cmd;
+      el.querySelector<HTMLElement>("[data-sudo-out]")!.textContent = out;
+    },
+  );
+
+  /* 55. systemctl says journalctl, journalctl says systemctl. */
+  stepper("journal", [
+    { status: "nginx.service: failed", hint: "it will tell you where to look", next: "systemctl status nginx" },
+    { status: "see 'journalctl -xe' for details", hint: "fair enough", next: "journalctl -xe" },
+    { status: "4,000 lines. see 'systemctl status'.", hint: "you have been here before", next: "systemctl status nginx" },
+    { status: "see 'journalctl -xe' for details", hint: "it's a loop. it was always a loop.", next: "nginx -t" },
+    { status: 'nginx.conf:42: unexpected ";"', hint: "one semicolon", next: "Fix it and restart" },
+    { status: "nginx.service: active (running)", hint: "nginx -t first, next time", next: "Start over" },
+  ]);
+
+  /* 56. Cilium: a policy turns the rogue pod's packets into drops. */
+  const cilium = scenesRoot.querySelector<HTMLElement>('[data-scene="cilium"]');
+  if (cilium) {
+    const btn = cilium.querySelector<HTMLButtonElement>("[data-cilium-btn]")!;
+    const status = cilium.querySelector<HTMLElement>("[data-cilium-status]")!;
+    const hubble = cilium.querySelector<HTMLElement>("[data-cilium-hubble]")!;
+    const hint = cilium.querySelector<HTMLElement>("[data-cilium-hint]")!;
+    btn.addEventListener("click", () => {
+      const on = cilium.dataset.policy !== "on";
+      cilium.dataset.policy = on ? "on" : "off";
+      status.textContent = on ? "policy: backend → database only" : "policy: allow-all";
+      hubble.textContent = on
+        ? "hubble: curl-debug → database DROPPED (Policy denied)"
+        : "hubble: curl-debug → database FORWARDED";
+      hint.textContent = on ? "dropped in the kernel by eBPF. no sidecar needed." : "anyone can talk to the database";
+      btn.textContent = on ? "Remove the policy" : "Apply CiliumNetworkPolicy";
+    });
+  }
+
+  /* 57. Istio: sidecars, mTLS, a traffic split, then the famous 503. */
+  stepper("istio", [
+    { status: "mesh: off", hint: "plain pod-to-pod traffic", next: "Enable sidecar injection" },
+    { status: "mesh: on, mTLS STRICT", hint: "your 3 containers became 6", next: "Apply VirtualService 90/10" },
+    { status: "api: v1 90%, v2 10%", hint: "a canary, in YAML", next: "Deploy v2 on Friday" },
+    { status: "503 upstream connect error or disconnect/reset before headers", hint: "it's the sidecar. it's always the sidecar.", next: "Fix the DestinationRule" },
+    { status: "mesh: healthy again", hint: "the subset name had a typo", next: "Start over" },
+  ]);
+
+  /* 58. iptables vs eBPF: 10,000 rules or one map lookup. */
+  const ipt = scenesRoot.querySelector<HTMLElement>('[data-scene="iptables"]');
+  if (ipt) {
+    const btn = ipt.querySelector<HTMLButtonElement>("[data-iptables-btn]")!;
+    const status = ipt.querySelector<HTMLElement>("[data-iptables-status]")!;
+    const lat = ipt.querySelector<HTMLElement>("[data-iptables-lat]")!;
+    const hint = ipt.querySelector<HTMLElement>("[data-iptables-hint]")!;
+    btn.addEventListener("click", () => {
+      const ebpf = ipt.dataset.mode !== "ebpf";
+      ipt.dataset.mode = ebpf ? "ebpf" : "iptables";
+      status.textContent = ebpf ? "kube-proxy replacement: eBPF" : "kube-proxy: iptables mode";
+      lat.textContent = ebpf ? "0.04 ms" : "3.2 ms";
+      hint.textContent = ebpf ? "10,000 rules became one hash lookup" : "every packet reads the rules, top to bottom";
+      btn.textContent = ebpf ? "Back to iptables" : "Replace kube-proxy with eBPF";
+    });
+  }
 }
 
 /* ---------------------------------------------------------------
