@@ -524,6 +524,158 @@ if (scenesRoot) {
       });
     }, 420);
   }
+
+  /* 13. Flaky test: re-run until green. */
+  const flaky = scenesRoot.querySelector<HTMLElement>('[data-scene="flaky"]');
+  if (flaky) {
+    const btn = flaky.querySelector<HTMLButtonElement>("[data-flaky-btn]")!;
+    const status = flaky.querySelector<HTMLElement>("[data-flaky-status]")!;
+    const runs = flaky.querySelector<HTMLElement>("[data-flaky-runs]")!;
+    const hint = flaky.querySelector<HTMLElement>("[data-flaky-hint]")!;
+    let count = 0;
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      flaky.dataset.result = "running";
+      status.textContent = "CI: running…";
+      runs.textContent = String(++count);
+      later("flaky", 1200, () => {
+        const pass = Math.random() < 0.45;
+        flaky.dataset.result = pass ? "pass" : "fail";
+        status.textContent = pass ? "CI: 242 passed. ship it before it notices." : "CI: 241 passed, 1 failed";
+        hint.textContent = pass ? `green after ${count} re-run${count === 1 ? "" : "s"}` : "retrying is a strategy";
+        btn.disabled = false;
+      });
+    });
+  }
+
+  /* 14. Autoscaling: post on Hacker News, watch the HPA scale out and back. */
+  const hpa = scenesRoot.querySelector<HTMLElement>('[data-scene="hpa"]');
+  if (hpa) {
+    const btn = hpa.querySelector<HTMLButtonElement>("[data-hpa-btn]")!;
+    const status = hpa.querySelector<HTMLElement>("[data-hpa-status]")!;
+    const hint = hpa.querySelector<HTMLElement>("[data-hpa-hint]")!;
+    const box = hpa.querySelector<HTMLElement>("[data-hpa-pods]")!;
+    const POD =
+      '<svg viewBox="0 0 26 24" width="26" height="24" aria-hidden="true"><rect x="2" y="2" width="22" height="20" rx="7" fill="var(--bg)" stroke="currentColor" stroke-width="2"></rect><circle cx="9.5" cy="11" r="1.8" fill="currentColor"></circle><circle cx="16.5" cy="11" r="1.8" fill="currentColor"></circle></svg>';
+    const cpu = [0, 0, 180, 140, 112, 95, 82, 74, 68];
+    const setPods = (n: number) => {
+      while (box.children.length < n) {
+        const pod = document.createElement("span");
+        pod.className = "mini-pod";
+        pod.innerHTML = POD;
+        box.append(pod);
+      }
+      while (box.children.length > n) box.lastElementChild?.remove();
+    };
+    setPods(2);
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      hpa.dataset.phase = "spike";
+      status.textContent = "pods 2, cpu 180%";
+      hint.textContent = "front page. oh no. oh yes.";
+      for (let n = 3; n <= 8; n++) {
+        later("hpa", (n - 2) * 380, () => {
+          setPods(n);
+          status.textContent = `pods ${n}, cpu ${cpu[n]}%`;
+        });
+      }
+      later("hpa", 4800, () => {
+        hpa.dataset.phase = "calm";
+        hint.textContent = "traffic gone. scaling in…";
+      });
+      for (let n = 7; n >= 2; n--) {
+        later("hpa", 4800 + (8 - n) * 420, () => {
+          setPods(n);
+          status.textContent = `pods ${n}, cpu ${Math.round(35 + (n - 2) * 3)}%`;
+        });
+      }
+      later("hpa", 4800 + 6 * 420 + 200, () => {
+        status.textContent = "pods 2, cpu 35%";
+        hint.textContent = "scaled back to 2. the bill survived.";
+        btn.textContent = "Post it again";
+        btn.disabled = false;
+      });
+    });
+  }
+
+  /* 15. Cloud bill: it only goes up, until someone turns dev off. */
+  const bill = scenesRoot.querySelector<HTMLElement>('[data-scene="bill"]');
+  if (bill) {
+    const btn = bill.querySelector<HTMLButtonElement>("[data-bill-btn]")!;
+    const totalEl = bill.querySelector<HTMLElement>("[data-bill-total]")!;
+    const hint = bill.querySelector<HTMLElement>("[data-bill-hint]")!;
+    const burn = bill.querySelector<HTMLElement>("[data-bill-burn]")!;
+    let total = 1204.17;
+    let rate = 0.42;
+    const money = (n: number) => n.toFixed(2);
+    window.setInterval(() => {
+      if (!bill.hasAttribute("data-active") || !scenesRoot.classList.contains("is-visible")) return;
+      total += rate * (0.6 + Math.random() * 0.8);
+      totalEl.textContent = money(total);
+    }, 400);
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      const saved = total * 0.38;
+      total -= saved;
+      rate = 0.18;
+      totalEl.textContent = money(total);
+      burn.textContent = "$0.18 per minute";
+      hint.textContent = `saved $${money(saved)}. pizza for the team.`;
+      later("bill", 4200, () => {
+        total += 480;
+        rate = 0.42;
+        totalEl.textContent = money(total);
+        burn.textContent = "$0.42 per minute";
+        hint.textContent = "someone left a GPU running. again.";
+        btn.disabled = false;
+      });
+    });
+  }
+
+  /* 16. git blame, git log, git revert. */
+  const blame = scenesRoot.querySelector<HTMLElement>('[data-scene="blame"]');
+  if (blame) {
+    const btn = blame.querySelector<HTMLButtonElement>("[data-blame-btn]")!;
+    const status = blame.querySelector<HTMLElement>("[data-blame-status]")!;
+    const hint = blame.querySelector<HTMLElement>("[data-blame-hint]")!;
+    const note = blame.querySelector<HTMLElement>("[data-blame-note]")!;
+    const steps = [
+      { status: "who wrote this?", note: "you, 3 years ago", hint: "find out who did this", next: "git blame" },
+      { status: "the culprit has been found", note: "you, 3 years ago", hint: "it was you", next: "git log -1" },
+      { status: 'commit message: "temporary fix"', note: "temporary fix, 3 years ago", hint: "nothing is more permanent", next: "git revert" },
+      { status: "reverted. the race condition is back.", note: "reverted just now", hint: "put it back. quietly.", next: "start over" },
+    ];
+    btn.addEventListener("click", () => {
+      const step = (Number(blame.dataset.step) + 1) % steps.length;
+      blame.dataset.step = String(step);
+      status.textContent = steps[step].status;
+      note.textContent = steps[step].note;
+      hint.textContent = steps[step].hint;
+      btn.textContent = steps[step].next;
+    });
+  }
+
+  /* 17. Merge conflict: current, incoming, or (worst) both. */
+  const conflict = scenesRoot.querySelector<HTMLElement>('[data-scene="conflict"]');
+  if (conflict) {
+    const btn = conflict.querySelector<HTMLButtonElement>("[data-conflict-btn]")!;
+    const status = conflict.querySelector<HTMLElement>("[data-conflict-status]")!;
+    const hint = conflict.querySelector<HTMLElement>("[data-conflict-hint]")!;
+    const states = [
+      { choice: "none", status: "CONFLICT: merge conflict in values.yaml", hint: "pick a side", next: "Accept current" },
+      { choice: "current", status: "resolved. marketing is sad.", hint: "3 replicas for Black Friday", next: "Accept incoming" },
+      { choice: "incoming", status: "resolved. finance is sad.", hint: "30 replicas, every day", next: "Accept both" },
+      { choice: "both", status: "YAML is valid. the cluster is confused.", hint: "duplicate key, last one wins", next: "Undo merge" },
+    ];
+    let i = 0;
+    btn.addEventListener("click", () => {
+      i = (i + 1) % states.length;
+      conflict.dataset.choice = states[i].choice;
+      status.textContent = states[i].status;
+      hint.textContent = states[i].hint;
+      btn.textContent = states[i].next;
+    });
+  }
 }
 
 /* ---------------------------------------------------------------

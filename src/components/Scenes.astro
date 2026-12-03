@@ -370,8 +370,13 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
       <span class="muted">served: <span data-lb-served>0</span></span>
     </div>
     <div class="stage lb-stage" data-lb-stage>
-      <svg class="lb-links" viewBox="0 0 100 112" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 56H34M34 56L90 18M34 56L90 56M34 56L90 94" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"></path>
+      <svg class="lb-links" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4">
+          <line x1="0" y1="56" x2="34%" y2="56"></line>
+          <line x1="34%" y1="56" x2="100%" y2="18"></line>
+          <line x1="34%" y1="56" x2="100%" y2="56"></line>
+          <line x1="34%" y1="56" x2="100%" y2="94"></line>
+        </g>
       </svg>
       <span class="lb-node" aria-hidden="true">LB</span>
       {[18, 56, 94].map((y, i) => (
@@ -381,6 +386,110 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
       ))}
     </div>
     <p class="scene-foot muted">Click a server to take it down. Traffic reroutes.</p>
+  </div>
+
+  <!-- 13. Flaky test -->
+  <div class="scene" data-scene="flaky" data-result="fail">
+    <div class="scene-top">
+      <span class="pill" data-flaky-status>CI: 241 passed, 1 failed</span>
+      <span class="muted">re-runs: <span data-flaky-runs>0</span></span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <div class="tests">
+        {Array.from({ length: 14 }, (_, i) => (
+          <span class={`test${i === 9 ? " test-flaky" : ""}`} style={`--i:${i}`}>
+            {i === 9 && (
+              <svg class="test-x" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+            )}
+          </span>
+        ))}
+      </div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-flaky-btn>Re-run job</button>
+      <span class="muted" data-flaky-hint>it passed on my machine</span>
+    </div>
+  </div>
+
+  <!-- 14. Autoscaling -->
+  <div class="scene" data-scene="hpa" data-phase="calm">
+    <div class="scene-top">
+      <span class="pill" data-hpa-status>pods 2, cpu 35%</span>
+      <span class="muted">HPA target: 70% cpu</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <svg class="hpa-graph" viewBox="0 0 160 64" preserveAspectRatio="none" aria-hidden="true">
+        <path class="hpa-calm" d="M0 56L20 54L40 56L60 53L80 55L100 54L120 56L140 53L160 55" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+        <path class="hpa-spike" d="M0 56L20 54L40 56L55 52L68 12L80 4L100 10L120 24L140 38L160 50" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+      </svg>
+      <span class="hpa-label">traffic</span>
+      <div class="hpa-pods" data-hpa-pods></div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-hpa-btn>Post it on Hacker News</button>
+      <span class="muted" data-hpa-hint>what could go wrong, part three</span>
+    </div>
+  </div>
+
+  <!-- 15. Cloud bill -->
+  <div class="scene" data-scene="bill">
+    <div class="scene-top">
+      <span class="pill">cloud bill this month: $<span data-bill-total>1204.17</span></span>
+      <span class="muted">live-ish</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <div class="receipt" aria-hidden="true">
+        <span class="r-line" style="--i:0"><span>ec2 m5.large x3</span><span>$412.80</span></span>
+        <span class="r-line" style="--i:1"><span>nat gateway</span><span>$318.40</span></span>
+        <span class="r-line" style="--i:2"><span>gpu, forgotten</span><span data-bill-gpu>$274.00</span></span>
+        <span class="r-line" style="--i:3"><span>s3 logs from 2019</span><span>$91.12</span></span>
+        <span class="r-line" style="--i:4"><span>data transfer</span><span>$107.85</span></span>
+      </div>
+      <svg class="printer" viewBox="0 0 120 30" width="120" height="30" aria-hidden="true">
+        <rect class="paper" x="2" y="6" width="116" height="22" rx="4" stroke="currentColor" stroke-width="2.2"></rect>
+        <path d="M14 6h92" stroke="currentColor" stroke-width="4"></path>
+        <circle cx="104" cy="17" r="2.5" fill="currentColor"></circle>
+      </svg>
+      <span class="bill-burn" data-bill-burn>$0.42 per minute</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-bill-btn>Turn off dev for the weekend</button>
+      <span class="muted" data-bill-hint>finance is watching</span>
+    </div>
+  </div>
+
+  <!-- 16. git blame -->
+  <div class="scene" data-scene="blame" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-blame-status>who wrote this?</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <pre class="code-card"><span class="c-row"><span class="c-no">41</span>def handler(event):</span><span class="c-row c-cursed"><span class="c-no">42</span>    time.sleep(5)  # fixes race condition</span><span class="c-row"><span class="c-no">43</span>    return process(event)</span></pre>
+      <span class="blame-note" data-blame-note>you, 3 years ago</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-blame-btn>git blame</button>
+      <span class="muted" data-blame-hint>find out who did this</span>
+    </div>
+  </div>
+
+  <!-- 17. Merge conflict -->
+  <div class="scene" data-scene="conflict" data-choice="none">
+    <div class="scene-top">
+      <span class="pill" data-conflict-status>CONFLICT: merge conflict in values.yaml</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <pre class="code-card code-small"><span class="c-row c-mark">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span><span class="c-row c-ours">replicas: 3</span><span class="c-row c-mark">=======</span><span class="c-row c-theirs">replicas: 30</span><span class="c-row c-mark">&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/black-friday</span></pre>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-conflict-btn>Accept current</button>
+      <span class="muted" data-conflict-hint>pick a side</span>
+    </div>
   </div>
 
   <button type="button" class="scene-next" data-scene-next hidden>another one ↻</button>
@@ -403,7 +512,7 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
 
 <style>
   .scenes {
-    margin-top: 1.9rem;
+    min-width: 0;
     font-family: var(--mono);
     font-size: 0.75rem;
   }
@@ -1326,6 +1435,219 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
     animation: lbdot 1.3s linear forwards;
   }
 
+  /* ---------- 13. flaky ---------- */
+  .tests {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .test {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 2px solid currentColor;
+    border-radius: 4px;
+    background: currentColor;
+  }
+
+  .test-x {
+    display: none;
+    color: var(--fg);
+  }
+
+  [data-result="fail"] .test-flaky {
+    background: var(--bg);
+  }
+
+  [data-result="fail"] .test-flaky .test-x {
+    display: block;
+  }
+
+  .test-flaky::after {
+    content: "flaky";
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    translate: -50% 0;
+    font-size: 0.6rem;
+    white-space: nowrap;
+  }
+
+  /* ---------- 14. autoscaling ---------- */
+  .hpa-graph {
+    position: absolute;
+    left: 0;
+    bottom: 24px;
+    width: 38%;
+    height: 64px;
+    max-width: none;
+  }
+
+  .hpa-spike {
+    opacity: 0;
+  }
+
+  [data-phase="spike"] .hpa-spike {
+    opacity: 1;
+  }
+
+  [data-phase="spike"] .hpa-calm {
+    opacity: 0;
+  }
+
+  .hpa-calm,
+  .hpa-spike {
+    transition: opacity 400ms ease;
+  }
+
+  .hpa-label {
+    position: absolute;
+    left: 0;
+    bottom: 4px;
+    color: var(--fg-3);
+    font-size: 0.6rem;
+  }
+
+  .hpa-pods {
+    position: absolute;
+    left: 44%;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    flex-wrap: wrap-reverse;
+    align-content: flex-start;
+    gap: 6px;
+    height: 80px;
+  }
+
+  :global(.mini-pod) {
+    display: block;
+    width: 26px;
+    height: 24px;
+    color: inherit;
+  }
+
+  /* ---------- 15. bill ---------- */
+  .printer {
+    position: absolute;
+    left: 0;
+    bottom: 24px;
+  }
+
+  .receipt {
+    position: absolute;
+    left: 10px;
+    bottom: 46px;
+    display: grid;
+    width: min(300px, 64%);
+    padding: 0.15rem 0.45rem 0.2rem;
+    border: 1.5px solid currentColor;
+    border-bottom: 0;
+    background: var(--bg);
+    font-size: 0.56rem;
+    line-height: 1.15;
+  }
+
+  .r-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .bill-burn {
+    position: absolute;
+    right: 0;
+    bottom: 30px;
+    padding: 0.15rem 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.65rem;
+  }
+
+  /* ---------- 16 + 17. code cards ---------- */
+  .code-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 26px;
+    margin: 0;
+    padding: 0.4rem 0.7rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    line-height: 1.5;
+    overflow: hidden;
+    white-space: pre;
+  }
+
+  .code-small {
+    right: auto;
+    font-size: 0.66rem;
+    line-height: 1.4;
+  }
+
+  .c-row {
+    display: block;
+    transition: opacity 300ms ease;
+  }
+
+  .c-no {
+    display: inline-block;
+    width: 2.6ch;
+    color: var(--fg-3);
+  }
+
+  .c-cursed {
+    background: var(--tint);
+  }
+
+  [data-step="3"] .c-cursed {
+    text-decoration: line-through;
+    opacity: 0.4;
+  }
+
+  .blame-note {
+    position: absolute;
+    right: 8px;
+    bottom: 48px;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.62rem;
+    opacity: 0;
+    transform: translateX(12px);
+    transition:
+      opacity 250ms ease,
+      transform 300ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  [data-step="1"] .blame-note,
+  [data-step="2"] .blame-note,
+  [data-step="3"] .blame-note {
+    opacity: 1;
+    transform: none;
+  }
+
+  .c-mark {
+    color: var(--fg-3);
+  }
+
+  [data-choice="current"] .c-mark,
+  [data-choice="current"] .c-theirs,
+  [data-choice="incoming"] .c-mark,
+  [data-choice="incoming"] .c-ours,
+  [data-choice="both"] .c-mark {
+    display: none;
+  }
+
   /* ============ Motion ============ */
   @media (prefers-reduced-motion: no-preference) {
     .blink {
@@ -1549,6 +1871,28 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
       animation: wiggle 2.4s ease-in-out infinite;
     }
 
+    [data-result="running"] .test {
+      animation: testrun 0.5s ease-in-out both;
+      animation-delay: calc(var(--i) * 50ms);
+    }
+    [data-result="pass"] .test-flaky,
+    [data-result="fail"] .test-flaky {
+      animation: pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+    }
+    :global(.mini-pod) {
+      animation: spawn 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+    }
+    [data-phase="spike"] .hpa-graph {
+      animation: shake 0.14s linear 6;
+    }
+    .r-line {
+      animation: printline 0.4s ease-out both;
+      animation-delay: calc(var(--i) * 0.35s);
+    }
+    .bill-burn {
+      animation: led 1.6s steps(1) infinite;
+    }
+
     :global(.js) .scenes:not(.is-visible) * {
       animation-play-state: paused;
     }
@@ -1650,4 +1994,10 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
     38% { transform: translate(34cqw, 56px); }
     100% { transform: translate(calc(100cqw - 50px), var(--ty)); opacity: 1; }
   }
+
+  /* flaky */
+  @keyframes testrun { 0% { background: var(--bg); } 60% { transform: translateY(-4px); } 100% { transform: none; } }
+
+  /* bill */
+  @keyframes printline { from { opacity: 0; transform: translateY(6px); } }
 </style>

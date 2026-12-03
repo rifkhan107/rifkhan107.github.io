@@ -168,11 +168,21 @@ const searchText = (it: PalItem, group: string) =>
           fetchpriority="high"
         />
         </div>
-        <Scenes />
         <figcaption class="mono">
           <span>{profile.location}<span class="clock" data-clock hidden>, <time data-clock-time>--:--</time> local time</span></span>
         </figcaption>
       </figure>
+    </section>
+
+    <!-- ============ Scenes ============ -->
+    <section class="scene-band wrap ruled" aria-label="A small DevOps scene">
+      <div class="band-inner">
+        <div class="band-label">
+          <p class="mono">Live from production</p>
+          <p class="mono muted">A different scene on every visit.</p>
+        </div>
+        <Scenes />
+      </div>
     </section>
 
     <!-- ============ Now ============ -->
