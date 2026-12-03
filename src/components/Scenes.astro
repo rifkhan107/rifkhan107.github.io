@@ -342,7 +342,7 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
       <button type="button" class="phone-btn" data-pager aria-label="Acknowledge the page">
         <span class="phone"><span class="phone-screen"></span></span>
       </button>
-      <span class="page-card" data-pager-card>PagerDuty: disk 97% on prod-db</span>
+      <span class="page-card" data-pager-card>PagerDuty: cluster unreachable. all pods healthy.</span>
     </div>
     <p class="scene-foot muted" data-pager-note>When the phone buzzes, tap it to acknowledge.</p>
   </div>
@@ -351,6 +351,7 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
   <div class="scene" data-scene="yaml" data-phase="broken">
     <div class="scene-top">
       <span class="pill" data-yaml-status>error: mapping values are not allowed here</span>
+      <span class="muted">now showing: Two Spaces to the Left</span>
     </div>
     <div class="stage">
       <span class="ground"></span>
@@ -489,6 +490,819 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
     <div class="scene-foot">
       <button type="button" class="scene-btn" data-conflict-btn>Accept current</button>
       <span class="muted" data-conflict-hint>pick a side</span>
+    </div>
+  </div>
+
+  <!-- 18. Schrödinger's backup -->
+  <div class="scene" data-scene="backup" data-phase="closed">
+    <div class="scene-top">
+      <span class="pill" data-backup-status>last backup: 03:00. status: unknown.</span>
+      <span class="muted">restores tested: <span data-backup-count>0</span></span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <svg class="crate" viewBox="0 0 90 74" width="96" height="79" aria-hidden="true">
+        <g class="cat">
+          <path class="paper" d="M33 22L35 8L43 17Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+          <path class="paper" d="M47 17L55 8L57 22Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+          <ellipse class="paper" cx="45" cy="27" rx="14" ry="11" stroke="currentColor" stroke-width="2.2"></ellipse>
+          <circle cx="40" cy="25" r="1.8" fill="currentColor"></circle><circle cx="50" cy="25" r="1.8" fill="currentColor"></circle>
+          <path d="M43.5 29.5h3l-1.5 1.5z" fill="currentColor"></path>
+          <path d="M31 28l7 1M31 32l7-1M59 28l-7 1M59 32l-7-1" stroke="currentColor" stroke-width="1.1"></path>
+        </g>
+        <rect class="paper" x="10" y="34" width="70" height="38" stroke="currentColor" stroke-width="2.4"></rect>
+        <path d="M10 44h70" stroke="currentColor" stroke-width="1.2"></path>
+        <text x="45" y="61" text-anchor="middle" font-size="7.5" font-family="var(--mono)" fill="currentColor">backup.tar.gz</text>
+        <g class="lid"><rect class="paper" x="7" y="28" width="76" height="7" stroke="currentColor" stroke-width="2.4"></rect></g>
+      </svg>
+      <span class="puff">0 bytes</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-backup-btn>Test restore</button>
+      <span class="muted" data-backup-hint>a backup you never restored is a rumour</span>
+    </div>
+  </div>
+
+  <!-- 19. Tech-debt Jenga -->
+  <div class="scene" data-scene="jenga">
+    <div class="scene-top">
+      <span class="pill" data-jenga-status>tech debt: 0 blocks missing</span>
+      <span class="muted">features shipped: <span data-jenga-count>0</span></span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <div class="tower" data-jenga-tower>
+        {Array.from({ length: 7 }, (_, r) => (
+          <span class="jrow">
+            {[0, 1, 2].map(() => <span class="jb" data-jb></span>)}
+          </span>
+        ))}
+      </div>
+      <span class="jsign"><span>legacy</span><span>do not touch</span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-jenga-btn>Ship a feature</button>
+      <span class="muted" data-jenga-hint>just one more, it'll be fine</span>
+    </div>
+  </div>
+
+  <!-- 20. Terraform drift -->
+  <div class="scene" data-scene="drift">
+    <div class="scene-top">
+      <span class="pill" data-drift-status>terraform plan: drift detected</span>
+      <span class="muted">dashed = desired state</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <div class="resources">
+        {[
+          { name: "vpc", dx: "-14px", dy: "-18px", dr: "-9deg", d: "0s" },
+          { name: "ec2", dx: "10px", dy: "-26px", dr: "12deg", d: "0.6s" },
+          { name: "rds", dx: "-8px", dy: "-12px", dr: "6deg", d: "1.2s" },
+          { name: "s3", dx: "16px", dy: "-20px", dr: "-14deg", d: "0.3s" },
+        ].map((r) => (
+          <span class="slot">
+            <span class="res drifting" data-res style={`--dx:${r.dx};--dy:${r.dy};--dr:${r.dr};--d:${r.d}`}>{r.name}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-drift-btn>terraform apply</button>
+      <span class="muted" data-drift-hint>someone clicked in the console</span>
+    </div>
+  </div>
+
+  <!-- 21. node_modules black hole -->
+  <div class="scene" data-scene="hole" data-size="1">
+    <div class="scene-top">
+      <span class="pill" data-hole-status>node_modules: 214 MB</span>
+      <span class="muted">installs: <span data-hole-count>0</span></span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="folder">
+        <svg viewBox="0 0 40 30" width="40" height="30" aria-hidden="true"><path class="paper" d="M2 6h13l4 4h19v18H2z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"></path></svg>
+        <span>my-app</span>
+      </span>
+      <span class="hole-wrap">
+        <span class="disk"></span>
+        <span class="hole" data-hole></span>
+        {[
+          ["-90px", "-30px"], ["80px", "-34px"], ["-70px", "20px"], ["96px", "14px"], ["-20px", "-44px"], ["30px", "30px"],
+        ].map(([x, y], i) => (
+          <span class="pkg" style={`--sx:${x};--sy:${y};--d:${i * 60}ms`}></span>
+        ))}
+      </span>
+      <span class="hole-label">node_modules</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-hole-btn>npm install</button>
+      <span class="muted" data-hole-hint>just one small package</span>
+    </div>
+  </div>
+
+  <!-- 22. Release rocket -->
+  <div class="scene" data-scene="rocket" data-phase="pad">
+    <div class="scene-top">
+      <span class="pill" data-rocket-status>v2.4.1 on the pad</span>
+      <span class="muted" data-rocket-count>T-5</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="pad"></span>
+      <span class="rocket-wrap">
+        <svg class="rocket" viewBox="0 0 30 64" width="30" height="64" aria-hidden="true">
+          <path class="flame" d="M10 52q5 14 5 12q0 2 5-12z" fill="currentColor"></path>
+          <path class="paper" d="M15 2q11 12 9 40H6Q4 14 15 2z" stroke="currentColor" stroke-width="2.2"></path>
+          <circle class="paper" cx="15" cy="22" r="4.5" stroke="currentColor" stroke-width="2"></circle>
+          <path d="M6 34L0 48l6-2zM24 34l6 14-6-2z" fill="currentColor"></path>
+          <path d="M8 42h14v8H8z" fill="currentColor"></path>
+        </svg>
+      </span>
+      <span class="abort">ABORT</span>
+      <ul class="checks">
+        <li data-check>lint</li>
+        <li data-check>unit tests</li>
+        <li data-check>migrations</li>
+        <li data-check>snapshot tests</li>
+      </ul>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-rocket-btn>Launch release</button>
+      <span class="muted" data-rocket-hint>go for launch?</span>
+    </div>
+  </div>
+
+  <!-- 23. Argo CD self-heal -->
+  <div class="scene" data-scene="argo" data-phase="synced">
+    <div class="scene-top">
+      <span class="pill" data-argo-status>app/web: Synced, Healthy</span>
+      <span class="muted">Argo CD, self-heal on</span>
+    </div>
+    <div class="stage">
+      <svg class="argo-links" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="1.5">
+          <line x1="64" y1="56" x2="26%" y2="56" stroke-dasharray="3 4"></line>
+          <line x1="26%" y1="56" x2="46%" y2="56"></line>
+          <line x1="46%" y1="56" x2="66%" y2="56"></line>
+          <line x1="66%" y1="56" x2="86%" y2="14"></line>
+          <line x1="66%" y1="56" x2="86%" y2="35"></line>
+          <line x1="66%" y1="56" x2="86%" y2="56"></line>
+          <line class="argo-extra-link" x1="66%" y1="56" x2="86%" y2="77"></line>
+          <line class="argo-extra-link" x1="66%" y1="56" x2="86%" y2="98"></line>
+        </g>
+      </svg>
+      <span class="git-box"><span>git</span><span class="muted">main</span></span>
+      <span class="anode" style="left:26%">app</span>
+      <span class="anode anode-deploy" style="left:46%">deploy<span class="drift-mark">≠ git</span></span>
+      <span class="anode" style="left:66%">rs</span>
+      {[14, 35, 56, 77, 98].map((y, i) => (
+        <span class={`apod${i > 2 ? " apod-extra" : ""}`} style={`top:${y}px;--i:${i}`}>pod</span>
+      ))}
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-argo-btn>kubectl edit deploy/web</button>
+      <span class="muted" data-argo-hint>go on, change it by hand</span>
+    </div>
+  </div>
+
+  <!-- 24. Argo Rollouts canary -->
+  <div class="scene" data-scene="canary" data-phase="idle" style="--w:0%">
+    <div class="scene-top">
+      <span class="pill" data-canary-status>stable v1: 100% of traffic</span>
+      <span class="muted">Argo Rollouts</span>
+    </div>
+    <div class="stage">
+      <div class="split">
+        <span class="split-stable">v1</span>
+        <span class="split-canary">v2</span>
+      </div>
+      <span class="bird">
+        <svg viewBox="0 0 30 24" width="30" height="24" aria-hidden="true">
+          <path class="paper" d="M4 14q0-9 10-9 7 0 9 5l6 1-6 3q-2 7-10 7Q4 21 4 14z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="M8 13q4 4 9 0" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+          <circle class="bird-eye" cx="19" cy="9" r="1.6" fill="currentColor"></circle>
+          <path class="bird-x" d="M17.5 7.5l3 3M20.5 7.5l-3 3" stroke="currentColor" stroke-width="1.4"></path>
+          <path d="M12 21v3M16 21v3" stroke="currentColor" stroke-width="1.6"></path>
+        </svg>
+      </span>
+      <div class="steps">
+        {["20%", "50%", "100%"].map((p, i) => (
+          <span class="step" style={`left:${p}`} data-step-mark>{p}<span class="step-check" data-step-check></span></span>
+        ))}
+      </div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-canary-btn>Start rollout</button>
+      <span class="muted" data-canary-hint>send a canary in first</span>
+    </div>
+  </div>
+
+  <!-- 25. kube-scheduler -->
+  <div class="scene" data-scene="sched">
+    <div class="scene-top">
+      <span class="pill" data-sched-status>kube-scheduler: idle</span>
+      <span class="muted">pods placed: <span data-sched-count>0</span></span>
+    </div>
+    <div class="stage" data-sched-stage>
+      <span class="ground"></span>
+      <span class="pending-spot" data-pending>pending</span>
+      <div class="nodes">
+        {[
+          { name: "node-1" },
+          { name: "node-2" },
+          { name: "node-3", taint: true },
+          { name: "node-4", spare: true },
+        ].map((n) => (
+          <span class={`knode${n.taint ? " knode-taint" : ""}${n.spare ? " knode-spare" : ""}`} data-knode={n.taint ? "taint" : n.spare ? "spare" : "ok"}>
+            <span class="slots"><span class="slot2" data-slot></span><span class="slot2" data-slot></span></span>
+            <span class="kname">{n.taint ? "NoSchedule" : n.name}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-sched-btn>kubectl apply pod</button>
+      <span class="muted" data-sched-hint>find it a home</span>
+    </div>
+  </div>
+
+  <!-- 26. Liveness probe -->
+  <div class="scene" data-scene="probe" data-phase="ok">
+    <div class="scene-top">
+      <span class="pill" data-probe-status>web-7f9c4: Running, restarts 0</span>
+      <span class="muted">livenessProbe /healthz</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="probe-pod">
+        <svg viewBox="0 0 44 46" width="40" height="42" aria-hidden="true">
+          <rect class="paper" x="5" y="9" width="34" height="29" rx="12" stroke="currentColor" stroke-width="2.5"></rect>
+          <g class="pp-ok"><circle cx="16.5" cy="21" r="2.7" fill="currentColor"></circle><circle cx="27.5" cy="21" r="2.7" fill="currentColor"></circle><path d="M18 28.5q4 3.2 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></g>
+          <g class="pp-sick"><path d="M13 21h7M24 21h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M18 31q4-3 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></g>
+          <path d="M15 38v6M29 38v6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+        </svg>
+      </span>
+      <span class="probe-reply" data-probe-reply>200 OK</span>
+      <span class="probe-dot"></span>
+      <span class="kubelet"><span>kubelet</span><span class="muted">GET /healthz</span></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-probe-btn>Break /healthz</button>
+      <span class="muted" data-probe-hint>three strikes and it restarts</span>
+    </div>
+  </div>
+
+  <!-- 27. Namespace stuck Terminating -->
+  <div class="scene" data-scene="ns" data-phase="stuck">
+    <div class="scene-top">
+      <span class="pill" data-ns-status>namespace/old-project: Terminating</span>
+      <span class="muted">for <span data-ns-days>…</span> days</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <div class="ns-box">
+        <span class="ns-name">old-project</span>
+        <span class="ns-ghosts">
+          <span>svc</span><span>pvc</span><span>secret</span>
+        </span>
+      </div>
+      <span class="finalizer"><span class="hook">⚓</span> finalizers: [kubernetes]</span>
+      <span class="hourglass" aria-hidden="true">⧗</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-ns-btn>Remove the finalizer</button>
+      <span class="muted" data-ns-hint>you are not supposed to do this</span>
+    </div>
+  </div>
+
+  <!-- 28. Helm -->
+  <div class="scene" data-scene="helm" data-layers="0">
+    <div class="scene-top">
+      <span class="pill" data-helm-status>deployment.yaml: 50 lines</span>
+      <span class="muted">helm upgrade --install</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <div class="helm-stack">
+        {["_helpers.tpl", "{{- if .Values.enabled }}", '{{ include "labels" . }}', "{{- with .Values.image }}"].map((label, i) => (
+          <span class={`hlayer hl-${4 - i}`}><span class="hl-label">{label}</span></span>
+        ))}
+        <span class="helm-core">image: web:1.4.2</span>
+      </div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-helm-btn>Template it</button>
+      <span class="muted" data-helm-hint>all we want is a new image tag</span>
+    </div>
+  </div>
+
+  <!-- 29. Ingress and Service -->
+  <div class="scene" data-scene="ingress" data-phase="love">
+    <div class="scene-top">
+      <span class="pill" data-ingress-status>ingress → service: 200 OK</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="ing-char ing-left">
+        <svg viewBox="0 0 48 50" width="46" height="48" aria-hidden="true">
+          <path class="paper" d="M6 48V22a18 18 0 0 1 36 0v26z" stroke="currentColor" stroke-width="2.4"></path>
+          <circle cx="18" cy="24" r="2.4" fill="currentColor"></circle><circle cx="30" cy="24" r="2.4" fill="currentColor"></circle>
+          <path class="smile" d="M19 31q5 4 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          <path class="frown" d="M19 34q5-4 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <span>ingress</span>
+      </span>
+      <svg class="heart" viewBox="0 0 40 36" width="34" height="31" aria-hidden="true">
+        <path class="heart-l" d="M20 34L4 18A9 9 0 0 1 20 7z" fill="currentColor"></path>
+        <path class="heart-r" d="M20 34l16-16A9 9 0 0 0 20 7z" fill="currentColor"></path>
+      </svg>
+      <span class="bad-gateway">502 Bad Gateway</span>
+      <span class="ing-char ing-right">
+        <svg viewBox="0 0 48 50" width="46" height="48" aria-hidden="true">
+          <rect class="paper" x="5" y="8" width="38" height="40" rx="10" stroke="currentColor" stroke-width="2.4"></rect>
+          <circle cx="18" cy="24" r="2.4" fill="currentColor"></circle><circle cx="30" cy="24" r="2.4" fill="currentColor"></circle>
+          <path class="smile" d="M19 31q5 4 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          <path class="frown" d="M19 34q5-4 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <span>service</span>
+      </span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-ingress-btn>Add a path rewrite</button>
+      <span class="muted" data-ingress-hint>what could go wrong, ingress edition</span>
+    </div>
+  </div>
+
+  <!-- 30. CKA exam -->
+  <div class="scene" data-scene="cka">
+    <div class="scene-top">
+      <span class="pill">CKA exam: <span data-cka-timer>1:59:58</span> left</span>
+      <span class="muted">docs tabs: <span data-cka-tabs>1</span></span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <div class="browser">
+        <div class="tabs" data-cka-tabrow><span class="tab">kubernetes.io/docs</span></div>
+        <div class="searchbar"><span class="muted">search:</span> alias k=kubectl</div>
+      </div>
+      <pre class="exam-term">$ k get po -A
+$ k explain pod.spec --recursive | less
+$ vim pod.yaml   <span class="muted"># send help</span></pre>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-cka-btn>kubectl explain pod.spec</button>
+      <span class="muted" data-cka-hint>copy-paste speed is the real exam</span>
+    </div>
+  </div>
+
+  <!-- 31. CrashLoopBackOff -->
+  <div class="scene" data-scene="crash" data-phase="loop">
+    <div class="scene-top">
+      <span class="pill" data-crash-status>api-5d8f: CrashLoopBackOff</span>
+      <span class="muted">restarts: <span data-crash-n>14</span></span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="crash-pod"><svg viewBox="0 0 44 46" width="40" height="42" aria-hidden="true">
+          <rect class="paper" x="5" y="9" width="34" height="29" rx="12" stroke="currentColor" stroke-width="2.5"></rect>
+          <g class="face-ok"><circle cx="16.5" cy="21" r="2.7" fill="currentColor"></circle><circle cx="27.5" cy="21" r="2.7" fill="currentColor"></circle><path d="M18 28.5q4 3.2 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></g>
+          <g class="face-dead"><path d="M13.5 18l6 6M19.5 18l-6 6M24.5 18l6 6M30.5 18l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path><path d="M18 31q4-2.5 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></g>
+          <path d="M15 38v6M29 38v6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+        </svg></span>
+      <span class="crash-bubble">I restarted it 14 times. It's still your fault.</span>
+      <span class="crash-log">Error: DATABASE_URL is not set</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-crash-btn>kubectl logs --previous</button>
+      <span class="muted" data-crash-hint>Kubernetes is being polite</span>
+    </div>
+  </div>
+
+  <!-- 32. Lambda cold start -->
+  <div class="scene" data-scene="lambda" data-phase="cold">
+    <div class="scene-top">
+      <span class="pill" data-lambda-status>λ web-fn: cold</span>
+      <span class="muted">AWS Lambda</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="snow" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <span style={`--i:${i}`}>*</span>)}</span>
+      <span class="lambda-box">
+        <span class="lambda-glyph">λ</span>
+        <span class="scarf"></span>
+      </span>
+      <span class="heat" aria-hidden="true">≈ ≈ ≈</span>
+      <span class="lambda-time" data-lambda-time>never invoked</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-lambda-btn>Invoke</button>
+      <span class="muted" data-lambda-hint>the first one is always slow</span>
+    </div>
+  </div>
+
+  <!-- 33. IAM AccessDenied -->
+  <div class="scene" data-scene="iam" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-iam-status>s3:GetObject on reports/2026.csv</span>
+      <span class="muted">AWS IAM</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <svg class="stick" viewBox="0 0 30 52" width="28" height="50" aria-hidden="true">
+        <circle class="paper" cx="15" cy="9" r="7" stroke="currentColor" stroke-width="2.2"></circle>
+        <path d="M15 16v18M15 22l-9 6M15 22l11-3M15 34l-7 16M15 34l7 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+      </svg>
+      <span class="door-frame">
+        <span class="door"><span class="knob"></span></span>
+        <span class="lock">🔒︎</span>
+      </span>
+      <span class="denied">AccessDenied</span>
+      <span class="policy">"Action": "*",<br>"Resource": "*"</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-iam-btn>Try again</button>
+      <span class="muted" data-iam-hint>you definitely have permission</span>
+    </div>
+  </div>
+
+  <!-- 34. us-east-1 -->
+  <div class="scene" data-scene="useast" data-phase="ok">
+    <div class="scene-top">
+      <span class="pill" data-useast-status>all regions: operational</span>
+      <span class="muted">AWS status, roughly</span>
+    </div>
+    <div class="stage">
+      <div class="regions">
+        {["us-east-1", "us-west-2", "eu-west-1", "ap-south-1"].map((r, i) => (
+          <span class={`region${i === 0 ? " region-hot" : ""}`}><span class="rdot"></span>{r}</span>
+        ))}
+      </div>
+      <div class="sites">
+        {["chat app", "docs", "your app", "a smart fridge", "status page"].map((x, i) => (
+          <span class={`site${i === 1 ? " site-ok" : ""}`}>{x}</span>
+        ))}
+      </div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-useast-btn>Deploy to us-east-1</button>
+      <span class="muted" data-useast-hint>what could go wrong, AWS edition</span>
+    </div>
+  </div>
+
+  <!-- 35. GitHub Actions -->
+  <div class="scene" data-scene="actions">
+    <div class="scene-top">
+      <span class="pill" data-actions-status>ci.yml: idle</span>
+      <span class="muted">GitHub Actions</span>
+    </div>
+    <div class="stage">
+      <span class="jobs-line"></span>
+      <div class="jobs">
+        <span class="job" data-job="build" data-state="idle">build</span>
+        <span class="matrix">
+          <span class="job" data-job="ubuntu" data-state="idle">test (ubuntu)</span>
+          <span class="job" data-job="windows" data-state="idle">test (windows)</span>
+          <span class="job" data-job="macos" data-state="idle">test (macos)</span>
+        </span>
+        <span class="job" data-job="deploy" data-state="idle">deploy</span>
+      </div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-actions-btn>git push</button>
+      <span class="muted" data-actions-hint>minutes billed: 0</span>
+    </div>
+  </div>
+
+  <!-- 36. Docker image scan -->
+  <div class="scene" data-scene="trivy" data-image="fat">
+    <div class="scene-top">
+      <span class="pill" data-trivy-status>trivy image web:latest</span>
+      <span class="muted">size: <span data-trivy-size>1.2 GB</span></span>
+    </div>
+    <div class="stage">
+      <div class="layers" data-trivy-layers>
+        <span class="layer l-fat">ubuntu:22.04</span>
+        <span class="layer l-fat">build-essential</span>
+        <span class="layer l-fat l-debug">curl + 214 friends</span>
+        <span class="layer l-slim">distroless/nodejs</span>
+        <span class="layer">app</span>
+        <span class="beam"></span>
+      </div>
+      <div class="sev">
+        {["CRITICAL", "HIGH", "MEDIUM", "LOW"].map((sv, i) => (
+          <span class="sev-row">
+            <span class="sev-name">{sv}</span>
+            <span class="sev-bar" data-sev-bar style={`--v:${[3, 12, 48, 90][i]}`}></span>
+            <span class="sev-n" data-sev-n>{[3, 12, 48, 90][i]}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-trivy-btn>Switch to distroless</button>
+      <span class="muted" data-trivy-hint>shift left, they said</span>
+    </div>
+  </div>
+
+  <!-- 37. Secrets in a commit -->
+  <div class="scene" data-scene="secrets" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-secrets-status>git commit -m "quick fix"</span>
+      <span class="muted">DevSecOps</span>
+    </div>
+    <div class="stage">
+      <pre class="code-card diff"><span class="c-row"><span class="c-no">+</span>region: eu-west-1</span><span class="c-row leak"><span class="c-no">+</span>AWS_ACCESS_KEY_ID=AKIA••••••••EXAMPLE</span><span class="c-row leak"><span class="c-no">+</span>AWS_SECRET_ACCESS_KEY=wJal••••••••••KEY</span><span class="c-row safe"><span class="c-no">+</span>AWS_ACCESS_KEY_ID=$&#123;&#123; secrets.AWS_KEY_ID &#125;&#125;</span><span class="c-row safe"><span class="c-no">+</span>AWS_SECRET_ACCESS_KEY=$&#123;&#123; secrets.AWS_SECRET &#125;&#125;</span></pre>
+      <span class="stamp" data-secrets-stamp>BLOCKED</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-secrets-btn>Commit</button>
+      <span class="muted" data-secrets-hint>it's only for a minute</span>
+    </div>
+  </div>
+
+  <!-- 38. Security group open to the world -->
+  <div class="scene" data-scene="sg" data-phase="open">
+    <div class="scene-top">
+      <span class="pill" data-sg-status>sg-web: 22/tcp from 0.0.0.0/0</span>
+      <span class="muted">failed logins: <span data-sg-count>1204</span></span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <span class="bot" style={`--i:${i};--y:${[18, 40, 62, 28, 52, 74][i]}px`}>bot</span>
+      ))}
+      <span class="sg-wall"><span>10.0.0.0/8 only</span></span>
+      <span class="ssh-server">
+        <svg viewBox="0 0 44 56" width="44" height="56" aria-hidden="true">
+          <rect class="paper" x="2" y="2" width="40" height="52" rx="4" stroke="currentColor" stroke-width="2.2"></rect>
+          <path d="M2 18h40M2 34h40" stroke="currentColor" stroke-width="1.5"></path>
+          <circle cx="34" cy="10" r="2.2" fill="currentColor"></circle>
+        </svg>
+        <span class="port">:22</span>
+      </span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-sg-btn>Restrict to the VPN</button>
+      <span class="muted" data-sg-hint>it was for a quick test</span>
+    </div>
+  </div>
+
+  <!-- 39. VPC and NAT -->
+  <div class="scene" data-scene="vpc" data-phase="ok">
+    <div class="scene-top">
+      <span class="pill" data-vpc-status>private app → internet via NAT: ok</span>
+      <span class="muted">VPC 10.0.0.0/16</span>
+    </div>
+    <div class="stage">
+      <span class="vpc-box"><span class="vpc-label">vpc</span></span>
+      <span class="subnet sub-public"><span class="sub-label">public subnet</span></span>
+      <span class="subnet sub-private"><span class="sub-label">private subnet</span></span>
+      <span class="vnode v-net">internet</span>
+      <span class="vnode v-igw">igw</span>
+      <span class="vnode v-nat">nat</span>
+      <span class="vnode v-app">app</span>
+      <span class="vnode v-rds">rds</span>
+      <span class="vpkt"></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-vpc-btn>Delete NAT gateway (save $32/mo)</button>
+      <span class="muted" data-vpc-hint>finops says it's expensive</span>
+    </div>
+  </div>
+
+  <!-- 40. WAF -->
+  <div class="scene" data-scene="waf" data-mode="block">
+    <div class="scene-top">
+      <span class="pill" data-waf-status>AWS WAF: block mode</span>
+      <span class="muted">blocked <span data-waf-blocked>0</span>, allowed <span data-waf-allowed>0</span></span>
+    </div>
+    <div class="stage" data-waf-stage>
+      <span class="waf-shield"><span>WAF</span></span>
+      <span class="waf-app">app</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-waf-btn>Switch to count mode</button>
+      <span class="muted" data-waf-hint>bad requests bounce off</span>
+    </div>
+  </div>
+
+  <!-- 41. RDS -->
+  <div class="scene" data-scene="rds" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-rds-status>rds/prod: available, Multi-AZ</span>
+      <span class="muted">users table: <span data-rds-rows>4,812</span> rows</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="az az-a"><span class="az-label">az a</span><svg class="db db-a" viewBox="0 0 40 46" width="40" height="46" aria-hidden="true">
+            <path class="paper" d="M4 8v30c0 4 7 6 16 6s16-2 16-6V8" stroke="currentColor" stroke-width="2.2"></path>
+            <ellipse class="paper" cx="20" cy="8" rx="16" ry="5.5" stroke="currentColor" stroke-width="2.2"></ellipse>
+            <path d="M4 19c0 4 7 6 16 6s16-2 16-6M4 29c0 4 7 6 16 6s16-2 16-6" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+          </svg><span class="db-role" data-rds-role-a>primary</span></span>
+      <span class="sync"></span>
+      <span class="az az-b"><span class="az-label">az b</span><svg class="db db-b" viewBox="0 0 40 46" width="40" height="46" aria-hidden="true">
+            <path class="paper" d="M4 8v30c0 4 7 6 16 6s16-2 16-6V8" stroke="currentColor" stroke-width="2.2"></path>
+            <ellipse class="paper" cx="20" cy="8" rx="16" ry="5.5" stroke="currentColor" stroke-width="2.2"></ellipse>
+            <path d="M4 19c0 4 7 6 16 6s16-2 16-6M4 29c0 4 7 6 16 6s16-2 16-6" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+          </svg><span class="db-role" data-rds-role-b>standby</span></span>
+      <span class="endpoint">prod.rds endpoint</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-rds-btn>Simulate AZ outage</button>
+      <span class="muted" data-rds-hint>Multi-AZ, for a reason</span>
+    </div>
+  </div>
+
+  <!-- 42. Grafana + Prometheus -->
+  <div class="scene" data-scene="grafana" data-phase="good">
+    <div class="scene-top">
+      <span class="pill" data-grafana-status>alerts: 0 firing</span>
+      <span class="muted">Grafana + Prometheus</span>
+    </div>
+    <div class="stage">
+      <div class="panels">
+        {[
+          { key: "rps", title: "requests/s" },
+          { key: "lat", title: "p99 latency" },
+          { key: "err", title: "error rate" },
+        ].map((p) => (
+          <span class="panel" data-panel={p.key}>
+            <span class="panel-head"><span>{p.title}</span><span class="panel-val" data-panel-val>…</span></span>
+            <svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+              {p.key === "lat" && <line class="threshold" x1="0" y1="14" x2="100" y2="14" vector-effect="non-scaling-stroke"></line>}
+              <polyline data-panel-line fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points=""></polyline>
+            </svg>
+          </span>
+        ))}
+      </div>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-grafana-btn>Deploy v2.5</button>
+      <span class="muted" data-grafana-hint>all green. suspicious.</span>
+    </div>
+  </div>
+
+  <!-- 43. Grafana Loki -->
+  <div class="scene" data-scene="loki" data-filter="off">
+    <div class="scene-top">
+      <span class="pill" data-loki-status>{'{app="web"}'}</span>
+      <span class="muted">Grafana Loki</span>
+    </div>
+    <div class="stage">
+      <pre class="code-card logs" data-loki-logs></pre>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-loki-btn>|= "error"</button>
+      <span class="muted" data-loki-hint>somewhere in here is the answer</span>
+    </div>
+  </div>
+
+  <!-- 44. OpenTelemetry trace -->
+  <div class="scene" data-scene="otel" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-otel-status>trace 7f3a91: 2.4 s</span>
+      <span class="muted">OpenTelemetry</span>
+    </div>
+    <div class="stage">
+      <div class="waterfall">
+        {[
+          { name: "GET /checkout", l: 0, w: 100, k: "root" },
+          { name: "api.checkout", l: 3, w: 94, k: "api" },
+          { name: "auth.verify", l: 5, w: 8, k: "auth" },
+          { name: "db.query orders", l: 15, w: 72, k: "db" },
+          { name: "payment.charge", l: 88, w: 8, k: "pay" },
+        ].map((sp) => (
+          <span class={`span-row span-${sp.k}`}>
+            <span class="span-name">{sp.name}</span>
+            <span class="span-track"><span class="span-bar" style={`--l:${sp.l}%;--w:${sp.w}%`}></span></span>
+          </span>
+        ))}
+      </div>
+      <span class="otel-note">SELECT * FROM orders, no index</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-otel-btn>Find the slow span</button>
+      <span class="muted" data-otel-hint>2.4 seconds to check out</span>
+    </div>
+  </div>
+
+  <!-- 45. eBPF -->
+  <div class="scene" data-scene="ebpf" data-phase="off">
+    <div class="scene-top">
+      <span class="pill" data-ebpf-status>eBPF probe: detached</span>
+      <span class="muted">syscalls seen: <span data-ebpf-count>0</span></span>
+    </div>
+    <div class="stage">
+      <span class="ring-label rl-user">user space</span>
+      <span class="ring-line"></span>
+      <span class="ring-label rl-kernel">kernel</span>
+      {["openat", "read", "connect", "execve", "write", "mmap"].map((c, i) => (
+        <span class={`syscall${c === "execve" ? " sys-sus" : ""}`} style={`--i:${i}`}>{c}</span>
+      ))}
+      <span class="bee">
+        <svg viewBox="0 0 40 30" width="40" height="30" aria-hidden="true">
+          <ellipse class="wing" cx="16" cy="8" rx="7" ry="5" fill="none" stroke="currentColor" stroke-width="1.6"></ellipse>
+          <ellipse class="wing" cx="24" cy="8" rx="7" ry="5" fill="none" stroke="currentColor" stroke-width="1.6"></ellipse>
+          <ellipse class="paper" cx="20" cy="18" rx="13" ry="8" stroke="currentColor" stroke-width="2"></ellipse>
+          <path d="M15 11v14M21 10v16M27 12v12" stroke="currentColor" stroke-width="3"></path>
+          <circle cx="9" cy="16" r="1.6" fill="currentColor"></circle>
+        </svg>
+      </span>
+      <span class="ebpf-alert">execve /bin/sh from nginx</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-ebpf-btn>Attach probe</button>
+      <span class="muted" data-ebpf-hint>no agents, no restarts</span>
+    </div>
+  </div>
+
+  <!-- 46. HashiCorp Vault -->
+  <div class="scene" data-scene="vault" data-phase="unsealed">
+    <div class="scene-top">
+      <span class="pill" data-vault-status>vault: unsealed</span>
+      <span class="muted">lease ttl: <span data-vault-ttl>30</span>s</span>
+    </div>
+    <div class="stage">
+      <span class="ground"></span>
+      <span class="vault-door">
+        <svg viewBox="0 0 60 60" width="56" height="56" aria-hidden="true">
+          <rect class="paper" x="3" y="3" width="54" height="54" rx="6" stroke="currentColor" stroke-width="2.4"></rect>
+          <g class="dial"><circle class="paper" cx="30" cy="30" r="14" stroke="currentColor" stroke-width="2.2"></circle><path d="M30 16v28M16 30h28M20 20l20 20M40 20L20 40" stroke="currentColor" stroke-width="1.6"></path></g>
+        </svg>
+        <span class="vault-lock">sealed</span>
+      </span>
+      <span class="creds">
+        <span data-vault-user>username: v-app-x8f2</span>
+        <span>password: ••••••••••</span>
+        <span class="creds-old" data-vault-old></span>
+      </span>
+      <span class="shares" data-vault-shares>unseal keys: 0 of 3</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-vault-btn>Restart Vault</button>
+      <span class="muted" data-vault-hint>dynamic secrets rotate themselves</span>
+    </div>
+  </div>
+
+  <!-- 47. External Secrets Operator -->
+  <div class="scene" data-scene="eso" data-phase="synced">
+    <div class="scene-top">
+      <span class="pill" data-eso-status>ExternalSecret db-creds: SecretSynced</span>
+      <span class="muted">External Secrets Operator</span>
+    </div>
+    <div class="stage">
+      <span class="eso-line"></span>
+      <span class="eso-box eso-src"><span>AWS Secrets Manager</span><span class="ver" data-eso-src>v3</span></span>
+      <span class="eso-gear" aria-hidden="true">⚙︎</span>
+      <span class="eso-label">ESO</span>
+      <span class="eso-box eso-dst"><span>k8s Secret</span><span class="ver" data-eso-dst>v3</span></span>
+      <span class="eso-pkt"></span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-eso-btn>Rotate in Secrets Manager</button>
+      <span class="muted" data-eso-hint>refreshInterval: 1h</span>
+    </div>
+  </div>
+
+  <!-- 48. SonarQube -->
+  <div class="scene" data-scene="sonar" data-gate="failed">
+    <div class="scene-top">
+      <span class="pill" data-sonar-status>Quality Gate: FAILED</span>
+      <span class="muted">SonarQube</span>
+    </div>
+    <div class="stage">
+      <span class="cov-num" data-sonar-cov>79.9%</span>
+      <span class="cov-label">coverage on new code</span>
+      <span class="cov-track"><span class="cov-fill" data-sonar-fill style="--c:79.9%"></span><span class="cov-gate"><span>gate 80%</span></span></span>
+      <span class="smells" data-sonar-smells>code smells: 1,204</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-sonar-btn>Add a test</button>
+      <span class="muted" data-sonar-hint>0.1% away from happiness</span>
+    </div>
+  </div>
+
+  <!-- 49. Snyk -->
+  <div class="scene" data-scene="snyk" data-step="0">
+    <div class="scene-top">
+      <span class="pill" data-snyk-status>snyk test: 1 high severity vulnerability</span>
+      <span class="muted">Snyk</span>
+    </div>
+    <div class="stage">
+      <div class="deptree">
+        <span class="dep">my-app</span>
+        <span class="dep-arrow">→</span>
+        <span class="dep">mkdirp@0.5.1</span>
+        <span class="dep-arrow">→</span>
+        <span class="dep dep-vuln" data-snyk-pkg>minimist@1.2.0</span>
+      </div>
+      <span class="vuln-note" data-snyk-note>prototype pollution, 3 levels deep</span>
+    </div>
+    <div class="scene-foot">
+      <button type="button" class="scene-btn" data-snyk-btn>snyk fix</button>
+      <span class="muted" data-snyk-hint>you never installed minimist</span>
     </div>
   </div>
 
@@ -1648,6 +2462,2052 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
     display: none;
   }
 
+  /* ---------- 18. backup ---------- */
+  .crate {
+    position: absolute;
+    left: 14%;
+    bottom: 23px;
+    overflow: visible;
+  }
+
+  .cat {
+    transform: translateY(26px);
+    transition: transform 420ms cubic-bezier(0.2, 1.5, 0.4, 1) 150ms;
+  }
+
+  [data-phase="alive"] .cat {
+    transform: none;
+  }
+
+  .lid {
+    transform-origin: 7px 31px;
+    transform-box: view-box;
+    transition: transform 300ms var(--ease-out);
+  }
+
+  [data-phase="alive"] .lid,
+  [data-phase="empty"] .lid {
+    transform: rotate(-115deg);
+  }
+
+  .puff {
+    position: absolute;
+    left: calc(14% + 26px);
+    bottom: 96px;
+    padding: 0.1rem 0.45rem;
+    border: 1.5px dashed currentColor;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 250ms ease 150ms, transform 400ms var(--ease-out) 150ms;
+  }
+
+  [data-phase="empty"] .puff {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- 19. jenga ---------- */
+  .tower {
+    position: absolute;
+    left: 30%;
+    bottom: 24px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+    transform-origin: 50% 100%;
+  }
+
+  .jrow {
+    display: flex;
+    gap: 2px;
+  }
+
+  .jb {
+    width: 22px;
+    height: 9px;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    transition:
+      transform 420ms var(--ease-out),
+      opacity 420ms ease;
+  }
+
+  .jrow:nth-child(odd) .jb {
+    background: var(--fg);
+  }
+
+  .jb[data-gone] {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  .tower.is-fallen .jb {
+    transition: transform 900ms cubic-bezier(0.5, 0, 0.75, 0), opacity 900ms ease;
+    transform: translate(var(--fx), var(--fy)) rotate(var(--fr));
+    opacity: 0;
+  }
+
+  .jsign {
+    position: absolute;
+    left: calc(30% + 110px);
+    bottom: 24px;
+    display: grid;
+    padding: 0.2rem 0.45rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.58rem;
+    line-height: 1.25;
+  }
+
+  /* ---------- 20. drift ---------- */
+  .resources {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .slot {
+    position: relative;
+    width: 58px;
+    height: 34px;
+    border: 1.5px dashed var(--fg-3);
+  }
+
+  .res {
+    position: absolute;
+    inset: -1.5px;
+    display: grid;
+    place-items: center;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.65rem;
+  }
+
+  /* ---------- 21. node_modules ---------- */
+  .folder {
+    position: absolute;
+    left: 0;
+    bottom: 24px;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    font-size: 0.6rem;
+    transition: transform 700ms cubic-bezier(0.5, 0, 0.75, 0), opacity 700ms ease;
+  }
+
+  [data-size="6"] .folder {
+    transform: translateX(calc(50cqw - 20px)) translateY(-14px) scale(0.1) rotate(540deg);
+    opacity: 0;
+  }
+
+  .hole-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 58px;
+    width: 0;
+    height: 0;
+  }
+
+  .hole {
+    position: absolute;
+    left: -18px;
+    top: -18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--fg);
+    box-shadow: 0 0 0 3px var(--bg), 0 0 0 4.5px var(--fg);
+    transition: transform 500ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  [data-size="2"] .hole { transform: scale(1.15); }
+  [data-size="3"] .hole { transform: scale(1.3); }
+  [data-size="4"] .hole { transform: scale(1.45); }
+  [data-size="5"] .hole { transform: scale(1.6); }
+  [data-size="6"] .hole { transform: scale(1.75); }
+
+  .disk {
+    position: absolute;
+    left: -42px;
+    top: -9px;
+    width: 84px;
+    height: 18px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.6;
+  }
+
+  .pkg {
+    position: absolute;
+    left: -4px;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    opacity: 0;
+  }
+
+  .hole-label {
+    position: absolute;
+    left: 50%;
+    bottom: 4px;
+    translate: -50% 0;
+    color: var(--fg-3);
+    font-size: 0.6rem;
+  }
+
+  /* ---------- 22. rocket ---------- */
+  .pad {
+    position: absolute;
+    left: calc(22% - 20px);
+    bottom: 24px;
+    width: 40px;
+    height: 6px;
+    background: currentColor;
+  }
+
+  .rocket-wrap {
+    position: absolute;
+    left: calc(22% - 15px);
+    bottom: 30px;
+    transition: transform 1400ms cubic-bezier(0.55, 0, 0.9, 0.4);
+  }
+
+  .rocket {
+    display: block;
+  }
+
+  .flame {
+    opacity: 0;
+    transform-origin: 15px 52px;
+    transform-box: view-box;
+  }
+
+  [data-phase="launch"] .flame,
+  [data-phase="count"] .flame {
+    opacity: 1;
+  }
+
+  [data-phase="launch"] .rocket-wrap {
+    transform: translateY(-190px);
+  }
+
+  .abort {
+    position: absolute;
+    left: calc(22% + 24px);
+    top: 20px;
+    padding: 0.15rem 0.5rem;
+    border: 2px solid currentColor;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    rotate: -12deg;
+    opacity: 0;
+    transform: scale(1.6);
+    transition: opacity 150ms ease, transform 250ms cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+
+  [data-phase="abort"] .abort {
+    opacity: 1;
+    transform: none;
+  }
+
+  .checks {
+    position: absolute;
+    left: 52%;
+    bottom: 26px;
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.62rem;
+  }
+
+  .checks li {
+    color: var(--fg-3);
+  }
+
+  .checks li::before {
+    content: "○ ";
+  }
+
+  .checks li.is-ok {
+    color: var(--fg);
+  }
+
+  .checks li.is-ok::before {
+    content: "● ";
+  }
+
+  .checks li.is-bad {
+    color: var(--fg);
+    text-decoration: line-through;
+  }
+
+  .checks li.is-bad::before {
+    content: "✕ ";
+  }
+
+  /* ---------- 23. argo cd ---------- */
+  .argo-links {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    color: var(--fg-3);
+  }
+
+  .git-box {
+    position: absolute;
+    left: 0;
+    top: 38px;
+    display: grid;
+    justify-items: center;
+    width: 60px;
+    padding: 0.2rem 0;
+    border: 2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.62rem;
+    line-height: 1.3;
+  }
+
+  .anode {
+    position: absolute;
+    top: 56px;
+    translate: -50% -50%;
+    padding: 0.2rem 0.5rem;
+    border: 2px solid currentColor;
+    border-radius: 8px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.62rem;
+    white-space: nowrap;
+  }
+
+  .drift-mark {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 4px);
+    translate: -50% 0;
+    padding: 0 0.35rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.58rem;
+    opacity: 0;
+  }
+
+  [data-phase="drift"] .anode-deploy {
+    background: var(--bg);
+    color: var(--fg);
+    border-style: dashed;
+  }
+
+  [data-phase="drift"] .drift-mark {
+    opacity: 1;
+  }
+
+  .apod {
+    position: absolute;
+    left: 86%;
+    translate: 0 -50%;
+    padding: 0 0.35rem;
+    border: 1.5px solid currentColor;
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 0.55rem;
+    line-height: 1.5;
+  }
+
+  .apod-extra,
+  .argo-extra-link {
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+
+  [data-phase="drift"] .apod-extra,
+  [data-phase="drift"] .argo-extra-link {
+    opacity: 1;
+  }
+
+  .apod-extra {
+    border-style: dashed;
+  }
+
+  /* ---------- 24. canary ---------- */
+  .split {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 46px;
+    display: flex;
+    height: 20px;
+    border: 2px solid currentColor;
+    font-size: 0.6rem;
+  }
+
+  .split-stable,
+  .split-canary {
+    display: flex;
+    align-items: center;
+    padding: 0 0.4rem;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: flex-basis 700ms var(--ease-out);
+  }
+
+  .split-stable {
+    flex: 1 1 auto;
+    background: repeating-linear-gradient(135deg, var(--bg) 0 4px, var(--rule) 4px 6px);
+  }
+
+  .split-canary {
+    flex: 0 0 var(--w);
+    padding: 0;
+    background: var(--fg);
+    color: var(--bg);
+    justify-content: center;
+  }
+
+  .bird {
+    position: absolute;
+    top: 18px;
+    left: calc(100% - var(--w) - 15px);
+    transition: left 700ms var(--ease-out);
+  }
+
+  [data-phase="idle"] .bird {
+    left: calc(100% - 30px);
+  }
+
+  .bird svg {
+    display: block;
+    transform: scaleX(-1);
+  }
+
+  .bird-x {
+    display: none;
+  }
+
+  [data-phase="failed"] .bird-eye {
+    display: none;
+  }
+
+  [data-phase="failed"] .bird-x {
+    display: inline;
+  }
+
+  [data-phase="failed"] .bird {
+    rotate: 180deg;
+    top: 22px;
+  }
+
+  .steps {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 74px;
+    height: 30px;
+  }
+
+  .step {
+    position: absolute;
+    translate: -50% 0;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    color: var(--fg-3);
+    font-size: 0.58rem;
+  }
+
+  .step:last-child {
+    translate: -100% 0;
+  }
+
+  .step-check::before {
+    content: "·";
+  }
+
+  .step.is-ok {
+    color: var(--fg);
+  }
+
+  .step.is-ok .step-check::before {
+    content: "✓ analysis";
+  }
+
+  .step.is-bad {
+    color: var(--fg);
+  }
+
+  .step.is-bad .step-check::before {
+    content: "✕ 4.2% errors";
+  }
+
+  /* ---------- 25. scheduler ---------- */
+  .pending-spot {
+    position: absolute;
+    left: 0;
+    bottom: 24px;
+    width: 52px;
+    height: 34px;
+    display: grid;
+    place-items: end center;
+    padding-bottom: 2px;
+    border: 1.5px dashed var(--fg-3);
+    color: var(--fg-3);
+    font-size: 0.55rem;
+  }
+
+  .nodes {
+    position: absolute;
+    left: 70px;
+    right: 0;
+    bottom: 24px;
+    display: flex;
+    justify-content: space-around;
+    align-items: end;
+  }
+
+  .knode {
+    display: grid;
+    justify-items: center;
+    gap: 3px;
+    padding: 5px 6px 3px;
+    border: 2px solid currentColor;
+    background: var(--bg);
+  }
+
+  .knode-taint {
+    background: repeating-linear-gradient(135deg, var(--bg) 0 5px, var(--rule) 5px 8px);
+  }
+
+  .knode-spare {
+    display: none;
+  }
+
+  .knode-spare.is-added {
+    display: grid;
+  }
+
+  .slots {
+    display: flex;
+    gap: 4px;
+  }
+
+  .slot2 {
+    width: 22px;
+    height: 20px;
+    border: 1.5px dashed var(--fg-3);
+  }
+
+  .slot2.is-full {
+    border: 0;
+  }
+
+  .kname {
+    font-size: 0.55rem;
+  }
+
+  :global(.flying-pod) {
+    position: absolute;
+    z-index: 2;
+    width: 22px;
+    height: 20px;
+    color: inherit;
+  }
+
+  /* ---------- 26. probe ---------- */
+  .probe-pod {
+    position: absolute;
+    left: 14%;
+    bottom: 24px;
+  }
+
+  .probe-pod svg {
+    display: block;
+  }
+
+  .pp-sick,
+  [data-phase="sick"] .pp-ok {
+    display: none;
+  }
+
+  [data-phase="sick"] .pp-sick {
+    display: inline;
+  }
+
+  .probe-reply {
+    position: absolute;
+    left: calc(14% + 46px);
+    top: 14px;
+    padding: 0.1rem 0.45rem;
+    border: 1.5px solid currentColor;
+    border-radius: 9px 9px 9px 0;
+    background: var(--bg);
+    font-size: 0.62rem;
+  }
+
+  [data-phase="sick"] .probe-reply,
+  [data-phase="restarting"] .probe-reply {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .kubelet {
+    position: absolute;
+    right: 0;
+    bottom: 24px;
+    display: grid;
+    padding: 0.3rem 0.5rem;
+    border: 2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.6rem;
+    line-height: 1.3;
+  }
+
+  .probe-dot {
+    position: absolute;
+    left: calc(14% + 44px);
+    bottom: 40px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+  }
+
+  /* ---------- 27. namespace ---------- */
+  .ns-box {
+    position: absolute;
+    left: 0;
+    bottom: 24px;
+    display: grid;
+    gap: 6px;
+    width: min(240px, 52%);
+    padding: 0.4rem 0.6rem 0.5rem;
+    border: 2px dashed currentColor;
+    background: var(--bg);
+    transition: transform 700ms cubic-bezier(0.5, 0, 0.75, 0), opacity 600ms ease;
+  }
+
+  .ns-name {
+    font-size: 0.68rem;
+  }
+
+  .ns-ghosts {
+    display: flex;
+    gap: 6px;
+  }
+
+  .ns-ghosts span {
+    padding: 0.05rem 0.35rem;
+    border: 1.5px dashed var(--fg-3);
+    color: var(--fg-3);
+    font-size: 0.55rem;
+  }
+
+  [data-phase="gone"] .ns-box {
+    transform: scale(0.6) translateY(20px);
+    opacity: 0;
+  }
+
+  .finalizer {
+    position: absolute;
+    left: calc(min(240px, 52%) + 14px);
+    bottom: 58px;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.6rem;
+    white-space: nowrap;
+    transition: transform 600ms cubic-bezier(0.5, 0, 0.75, 0), opacity 600ms ease;
+  }
+
+  [data-phase="gone"] .finalizer {
+    transform: translate(60px, -40px) rotate(25deg);
+    opacity: 0;
+  }
+
+  .hourglass {
+    position: absolute;
+    right: 6px;
+    bottom: 26px;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+
+  [data-phase="gone"] .hourglass {
+    opacity: 0;
+  }
+
+  /* ---------- 28. helm ---------- */
+  .helm-stack {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    translate: -50% 0;
+  }
+
+  .helm-core {
+    position: relative;
+    z-index: 5;
+    display: block;
+    padding: 0.25rem 0.6rem;
+    border: 2px solid currentColor;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.66rem;
+    white-space: nowrap;
+  }
+
+  .hlayer {
+    position: absolute;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 250ms ease, transform 350ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  .hl-1 { inset: -14px -16px -2px; z-index: 4; }
+  .hl-2 { inset: -28px -32px -2px; z-index: 3; }
+  .hl-3 { inset: -42px -48px -2px; z-index: 2; }
+  .hl-4 { inset: -56px -64px -2px; z-index: 1; }
+
+  .hl-label {
+    position: absolute;
+    left: 4px;
+    top: 0;
+    font-size: 0.5rem;
+    line-height: 13px;
+    white-space: nowrap;
+  }
+
+  [data-layers="1"] .hl-1,
+  [data-layers="2"] :is(.hl-1, .hl-2),
+  [data-layers="3"] :is(.hl-1, .hl-2, .hl-3),
+  [data-layers="4"] :is(.hl-1, .hl-2, .hl-3, .hl-4) {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- 29. ingress ---------- */
+  .ing-char {
+    position: absolute;
+    bottom: 24px;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    font-size: 0.58rem;
+    transition: transform 400ms var(--ease-out);
+  }
+
+  .ing-left {
+    left: 16%;
+  }
+
+  .ing-right {
+    right: 16%;
+  }
+
+  .ing-char svg {
+    display: block;
+  }
+
+  .frown,
+  [data-phase="broken"] .smile {
+    display: none;
+  }
+
+  [data-phase="broken"] .frown {
+    display: inline;
+  }
+
+  [data-phase="broken"] .ing-left {
+    transform: translateX(-12px);
+  }
+
+  [data-phase="broken"] .ing-right {
+    transform: translateX(12px);
+  }
+
+  [data-phase="broken"] .ing-char svg {
+    transform: scaleX(-1);
+  }
+
+  .heart {
+    position: absolute;
+    left: 50%;
+    bottom: 46px;
+    margin-left: -17px;
+    overflow: visible;
+  }
+
+  .heart-l,
+  .heart-r {
+    transform-box: view-box;
+    transform-origin: 20px 34px;
+    transition: transform 450ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  [data-phase="broken"] .heart-l {
+    transform: translate(-6px, 6px) rotate(-20deg);
+  }
+
+  [data-phase="broken"] .heart-r {
+    transform: translate(6px, 6px) rotate(20deg);
+  }
+
+  .bad-gateway {
+    position: absolute;
+    left: 50%;
+    top: 4px;
+    translate: -50% 0;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.62rem;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  [data-phase="broken"] .bad-gateway {
+    opacity: 1;
+  }
+
+  /* ---------- 30. cka ---------- */
+  .browser {
+    position: absolute;
+    right: 0;
+    top: 2px;
+    width: min(300px, 58%);
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.56rem;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 2px;
+    padding: 3px 3px 0;
+    overflow: hidden;
+  }
+
+  .tab {
+    flex: 0 1 auto;
+    min-width: 18px;
+    padding: 0.05rem 0.3rem;
+    border: 1px solid currentColor;
+    border-bottom: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .tab:first-child {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .searchbar {
+    padding: 0.2rem 0.4rem;
+    border-top: 1px solid currentColor;
+  }
+
+  .exam-term {
+    position: absolute;
+    left: 0;
+    bottom: 26px;
+    margin: 0;
+    padding: 0.35rem 0.55rem;
+    border: 1.5px solid currentColor;
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--mono);
+    font-size: 0.58rem;
+    line-height: 1.45;
+  }
+
+  .exam-term .muted {
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  /* ---------- 31. crashloop ---------- */
+  .crash-pod {
+    position: absolute;
+    left: 14%;
+    bottom: 24px;
+  }
+
+  .crash-pod svg {
+    display: block;
+  }
+
+  .face-ok,
+  [data-phase="running"] .face-dead {
+    display: none;
+  }
+
+  [data-phase="running"] .face-ok {
+    display: inline;
+  }
+
+  .crash-bubble {
+    position: absolute;
+    left: calc(14% + 50px);
+    top: 8px;
+    max-width: 55%;
+    padding: 0.25rem 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 10px 10px 10px 0;
+    background: var(--bg);
+    font-size: 0.62rem;
+    line-height: 1.3;
+  }
+
+  [data-phase="running"] .crash-bubble {
+    opacity: 0;
+  }
+
+  .crash-log {
+    position: absolute;
+    right: 0;
+    bottom: 28px;
+    padding: 0.2rem 0.5rem;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.6rem;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  [data-phase="logs"] .crash-log {
+    opacity: 1;
+  }
+
+  /* ---------- 32. lambda ---------- */
+  .lambda-box {
+    position: absolute;
+    left: 18%;
+    bottom: 24px;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 2.4px solid currentColor;
+    border-radius: 12px;
+    background: var(--bg);
+  }
+
+  .lambda-glyph {
+    font-family: var(--display);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .scarf {
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    bottom: 8px;
+    height: 7px;
+    background: repeating-linear-gradient(90deg, var(--fg) 0 5px, var(--bg) 5px 9px);
+    border: 1.5px solid currentColor;
+  }
+
+  [data-phase="warm"] .scarf {
+    display: none;
+  }
+
+  .snow {
+    position: absolute;
+    left: calc(18% - 30px);
+    top: 0;
+    width: 112px;
+    height: 60px;
+  }
+
+  .snow span {
+    position: absolute;
+    left: calc(var(--i) * 19px);
+    top: 0;
+    font-size: 0.9rem;
+  }
+
+  [data-phase="warm"] .snow {
+    display: none;
+  }
+
+  .heat {
+    position: absolute;
+    left: calc(18% + 4px);
+    bottom: 82px;
+    font-size: 0.8rem;
+    letter-spacing: -1px;
+    display: none;
+  }
+
+  [data-phase="warm"] .heat {
+    display: block;
+  }
+
+  .lambda-time {
+    position: absolute;
+    left: calc(18% + 70px);
+    bottom: 40px;
+    padding: 0.15rem 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.65rem;
+  }
+
+  /* ---------- 33. iam ---------- */
+  .stick {
+    position: absolute;
+    left: 14%;
+    bottom: 24px;
+  }
+
+  .door-frame {
+    position: absolute;
+    left: calc(14% + 60px);
+    bottom: 24px;
+    width: 36px;
+    height: 56px;
+    border: 2.4px solid currentColor;
+    border-bottom: 0;
+  }
+
+  .door {
+    position: absolute;
+    inset: 2px;
+    background: var(--fg);
+    transform-origin: left center;
+    transition: transform 450ms var(--ease-out);
+  }
+
+  .knob {
+    position: absolute;
+    right: 4px;
+    top: 26px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--bg);
+  }
+
+  .lock {
+    position: absolute;
+    right: -26px;
+    top: 16px;
+    font-size: 0.9rem;
+    transition: transform 500ms cubic-bezier(0.5, 0, 0.75, 0), opacity 500ms ease;
+  }
+
+  [data-step="3"] .door {
+    transform: perspective(200px) rotateY(-70deg);
+  }
+
+  [data-step="3"] .lock {
+    transform: translateY(40px) rotate(90deg);
+    opacity: 0;
+  }
+
+  .denied {
+    position: absolute;
+    left: calc(14% + 108px);
+    top: 14px;
+    padding: 0.15rem 0.5rem;
+    border: 2px solid currentColor;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    rotate: -8deg;
+    opacity: 0;
+    transform: scale(1.6);
+    transition: opacity 120ms ease, transform 220ms cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+
+  [data-step="1"] .denied,
+  [data-step="2"] .denied {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-step="2"] .denied {
+    background: var(--fg);
+    color: var(--bg);
+    transform: scale(1.25);
+  }
+
+  .policy {
+    position: absolute;
+    right: 0;
+    bottom: 28px;
+    padding: 0.3rem 0.5rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.6rem;
+    line-height: 1.4;
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+
+  [data-step="3"] .policy {
+    opacity: 1;
+  }
+
+  /* ---------- 34. us-east-1 ---------- */
+  .regions,
+  .sites {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .regions {
+    top: 6px;
+  }
+
+  .sites {
+    bottom: 14px;
+  }
+
+  .region {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0.15rem 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    font-size: 0.6rem;
+  }
+
+  .rdot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  [data-phase="down"] .region-hot {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .site {
+    padding: 0.3rem 0.5rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.58rem;
+    transition: opacity 300ms ease;
+  }
+
+  [data-phase="down"] .site:not(.site-ok) {
+    border-style: dashed;
+    opacity: 0.35;
+  }
+
+  /* ---------- 35. actions ---------- */
+  .jobs-line {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 56px;
+    height: 2px;
+    background: var(--fg-3);
+  }
+
+  .jobs {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .matrix {
+    display: grid;
+    gap: 5px;
+  }
+
+  .job {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0.15rem 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: 0.6rem;
+    white-space: nowrap;
+  }
+
+  .job::before {
+    content: "○";
+  }
+
+  .job[data-state="queued"]::before {
+    content: "◷";
+  }
+
+  .job[data-state="running"]::before {
+    content: "◐";
+    display: inline-block;
+  }
+
+  .job[data-state="ok"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .job[data-state="ok"]::before {
+    content: "✓";
+  }
+
+  /* ---------- 36. trivy ---------- */
+  .layers {
+    position: absolute;
+    left: 0;
+    bottom: 22px;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2px;
+    width: min(170px, 40%);
+    overflow: hidden;
+  }
+
+  .layer {
+    padding: 0.1rem 0.45rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.58rem;
+    white-space: nowrap;
+  }
+
+  .layer:first-child {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .l-slim,
+  [data-image="slim"] :is(.l-fat),
+  [data-image="debug"] .l-fat:not(.l-debug) {
+    display: none;
+  }
+
+  [data-image="slim"] .l-slim {
+    display: block;
+  }
+
+  [data-image="fat"] .l-debug {
+    display: none;
+  }
+
+  [data-image="debug"] .l-slim {
+    display: block;
+  }
+
+  .beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--fg);
+    box-shadow: 0 0 0 1px var(--bg);
+  }
+
+  .sev {
+    position: absolute;
+    left: calc(min(170px, 40%) + 24px);
+    right: 0;
+    bottom: 22px;
+    display: grid;
+    gap: 4px;
+  }
+
+  .sev-row {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr) 2rem;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.58rem;
+  }
+
+  .sev-bar {
+    height: 10px;
+    width: calc(min(var(--v), 90) / 90 * 100%);
+    min-width: 2px;
+    background: var(--fg);
+    transition: width 600ms var(--ease-out);
+  }
+
+  .sev-n {
+    text-align: right;
+  }
+
+  /* ---------- 37. secrets ---------- */
+  .diff {
+    right: auto;
+    font-size: 0.62rem;
+  }
+
+  .safe,
+  [data-step="3"] .leak {
+    display: none;
+  }
+
+  [data-step="3"] .safe {
+    display: block;
+  }
+
+  .leak {
+    background: var(--tint);
+  }
+
+  .stamp {
+    position: absolute;
+    right: 4px;
+    top: 16px;
+    padding: 0.2rem 0.6rem;
+    border: 2.5px solid currentColor;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    rotate: -8deg;
+    opacity: 0;
+    transform: scale(1.6);
+    transition: opacity 120ms ease, transform 240ms cubic-bezier(0.2, 1.5, 0.4, 1);
+    max-width: 45%;
+    text-align: center;
+  }
+
+  [data-step="1"] .stamp,
+  [data-step="2"] .stamp {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-step="2"] .stamp {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* ---------- 38. security group ---------- */
+  .bot {
+    position: absolute;
+    left: 0;
+    top: var(--y);
+    padding: 0 0.3rem;
+    border: 1.2px solid currentColor;
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 0.52rem;
+    opacity: 0;
+  }
+
+  .ssh-server {
+    position: absolute;
+    right: 0;
+    bottom: 24px;
+    display: grid;
+    justify-items: center;
+    font-size: 0.6rem;
+  }
+
+  .ssh-server svg {
+    display: block;
+  }
+
+  .sg-wall {
+    position: absolute;
+    left: 58%;
+    top: 0;
+    bottom: 24px;
+    width: 4px;
+    background: repeating-linear-gradient(180deg, var(--fg) 0 6px, transparent 6px 9px);
+    opacity: 0;
+    transition: opacity 250ms ease;
+  }
+
+  .sg-wall span {
+    position: absolute;
+    left: 8px;
+    top: 0;
+    font-size: 0.55rem;
+    white-space: nowrap;
+  }
+
+  [data-phase="closed"] .sg-wall {
+    opacity: 1;
+  }
+
+  /* ---------- 39. vpc ---------- */
+  .vpc-box {
+    position: absolute;
+    left: 24%;
+    right: 0;
+    top: 4px;
+    bottom: 10px;
+    border: 1.5px dashed currentColor;
+  }
+
+  .vpc-label,
+  .sub-label {
+    position: absolute;
+    left: 6px;
+    top: 2px;
+    color: var(--fg-3);
+    font-size: 0.52rem;
+  }
+
+  .subnet {
+    position: absolute;
+    top: 22px;
+    bottom: 18px;
+    border: 1.5px solid var(--fg-3);
+  }
+
+  .sub-public {
+    left: calc(24% + 8px);
+    width: 26%;
+  }
+
+  .sub-private {
+    left: calc(52% + 6px);
+    right: 8px;
+  }
+
+  .vnode {
+    position: absolute;
+    top: 58px;
+    translate: -50% -50%;
+    padding: 0.12rem 0.45rem;
+    border: 1.5px solid currentColor;
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 0.6rem;
+    z-index: 1;
+  }
+
+  .v-net { left: 7%; border-radius: 999px; }
+  .v-igw { left: 24%; background: var(--fg); color: var(--bg); }
+  .v-nat { left: 37%; }
+  .v-app { left: 68%; background: var(--fg); color: var(--bg); }
+  .v-rds { left: 88%; }
+
+  [data-phase="nonat"] .v-nat {
+    border-style: dashed;
+    color: var(--fg-3);
+    text-decoration: line-through;
+  }
+
+  .vpkt {
+    position: absolute;
+    left: 0;
+    top: 54px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 2px var(--bg);
+    z-index: 2;
+  }
+
+  /* ---------- 40. waf ---------- */
+  .waf-shield {
+    position: absolute;
+    left: 56%;
+    top: 4px;
+    bottom: 10px;
+    width: 26px;
+    display: grid;
+    place-items: center;
+    border: 2px solid currentColor;
+    border-radius: 13px 13px 13px 13px / 8px 8px 30px 30px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.5rem;
+    z-index: 1;
+  }
+
+  .waf-shield span {
+    rotate: -90deg;
+    white-space: nowrap;
+  }
+
+  [data-mode="count"] .waf-shield {
+    background: var(--bg);
+    color: var(--fg);
+    border-style: dashed;
+  }
+
+  .waf-app {
+    position: absolute;
+    right: 0;
+    top: 38px;
+    padding: 0.4rem 0.6rem;
+    border: 2px solid currentColor;
+    background: var(--bg);
+    font-size: 0.65rem;
+    z-index: 1;
+  }
+
+  :global(.req) {
+    position: absolute;
+    left: 0;
+    padding: 0 0.3rem;
+    border: 1.2px solid currentColor;
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 0.52rem;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  :global(.req-bad) {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  /* ---------- 41. rds ---------- */
+  .az {
+    position: absolute;
+    bottom: 24px;
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: 4px 10px 2px;
+    border: 1.5px dashed var(--fg-3);
+    font-size: 0.58rem;
+  }
+
+  .az-a {
+    left: 14%;
+  }
+
+  .az-b {
+    right: 14%;
+  }
+
+  .az-label {
+    color: var(--fg-3);
+  }
+
+  .db {
+    display: block;
+    transition: opacity 300ms ease;
+  }
+
+  .db-role {
+    padding: 0 0.35rem;
+    border-radius: 999px;
+  }
+
+  .sync {
+    position: absolute;
+    left: calc(14% + 70px);
+    right: calc(14% + 70px);
+    bottom: 50px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--fg) 0 6px, transparent 6px 10px);
+  }
+
+  [data-step="1"] .db-a,
+  [data-step="2"] .db-a,
+  [data-step="3"] .db-a {
+    opacity: 0.25;
+  }
+
+  [data-step="1"] .sync,
+  [data-step="2"] .sync,
+  [data-step="3"] .sync {
+    opacity: 0.2;
+  }
+
+  .endpoint {
+    position: absolute;
+    top: 2px;
+    left: calc(14% + 4px);
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.58rem;
+    transition: left 600ms cubic-bezier(0.2, 1.2, 0.4, 1);
+  }
+
+  [data-step="1"] .endpoint,
+  [data-step="2"] .endpoint,
+  [data-step="3"] .endpoint {
+    left: calc(86% - 110px);
+  }
+
+  /* ---------- 42. grafana ---------- */
+  .panels {
+    position: absolute;
+    inset: 4px 0 8px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .panel {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    padding: 4px 6px;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 0.55rem;
+    white-space: nowrap;
+  }
+
+  .spark {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    overflow: visible;
+  }
+
+  .threshold {
+    stroke: var(--fg-3);
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+
+  [data-phase="bad"] [data-panel="lat"],
+  [data-phase="bad"] [data-panel="err"] {
+    background: var(--tint);
+  }
+
+  /* ---------- 43. loki ---------- */
+  .logs {
+    top: 2px;
+    bottom: 8px;
+    font-size: 0.56rem;
+    line-height: 1.5;
+  }
+
+  :global(.log-line) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  :global(.log-err) {
+    font-weight: 600;
+  }
+
+  [data-filter="on"] :global(.log-line:not(.log-err)) {
+    display: none;
+  }
+
+  /* ---------- 44. otel ---------- */
+  .waterfall {
+    position: absolute;
+    inset: 4px 0 18px;
+    display: grid;
+    align-content: space-between;
+  }
+
+  .span-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    font-size: 0.56rem;
+  }
+
+  .span-track {
+    position: relative;
+    height: 10px;
+  }
+
+  .span-bar {
+    position: absolute;
+    left: var(--l);
+    width: var(--w);
+    top: 0;
+    bottom: 0;
+    border: 1.2px solid currentColor;
+    background: var(--bg);
+    transition: left 600ms var(--ease-out), width 600ms var(--ease-out);
+  }
+
+  .span-root .span-bar {
+    background: var(--fg);
+  }
+
+  [data-step="1"] .span-db .span-bar {
+    background: var(--fg);
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+
+  [data-step="2"] .span-db .span-bar {
+    --w: 10% !important;
+    background: var(--fg);
+  }
+
+  [data-step="2"] .span-pay .span-bar {
+    --l: 27% !important;
+  }
+
+  [data-step="2"] .span-root .span-bar,
+  [data-step="2"] .span-api .span-bar {
+    --w: 36% !important;
+  }
+
+  .otel-note {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.55rem;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  [data-step="1"] .otel-note {
+    opacity: 1;
+  }
+
+  /* ---------- 45. ebpf ---------- */
+  .ring-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 60px;
+    height: 0;
+    border-top: 2px dashed currentColor;
+  }
+
+  .ring-label {
+    position: absolute;
+    left: 0;
+    color: var(--fg-3);
+    font-size: 0.55rem;
+  }
+
+  .rl-user {
+    top: 44px;
+  }
+
+  .rl-kernel {
+    top: 66px;
+  }
+
+  .syscall {
+    position: absolute;
+    left: 0;
+    top: 30px;
+    padding: 0 0.35rem;
+    border: 1.2px solid currentColor;
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 0.55rem;
+    opacity: 0;
+  }
+
+  [data-phase="on"] .sys-sus {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .bee {
+    position: absolute;
+    left: 46%;
+    top: 74px;
+    transition: top 500ms cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+
+  .bee svg {
+    display: block;
+  }
+
+  [data-phase="on"] .bee {
+    top: 46px;
+  }
+
+  .ebpf-alert {
+    position: absolute;
+    right: 0;
+    bottom: 4px;
+    padding: 0 0.45rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.55rem;
+    opacity: 0;
+  }
+
+  /* ---------- 46. vault ---------- */
+  .vault-door {
+    position: absolute;
+    left: 10%;
+    bottom: 24px;
+  }
+
+  .vault-door svg {
+    display: block;
+  }
+
+  .vault-lock {
+    position: absolute;
+    left: 50%;
+    top: -14px;
+    translate: -50% 0;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+    font-size: 0.55rem;
+    opacity: 0;
+  }
+
+  [data-phase="sealed"] .vault-lock {
+    opacity: 1;
+  }
+
+  .creds {
+    position: absolute;
+    left: calc(10% + 76px);
+    bottom: 26px;
+    display: grid;
+    padding: 0.3rem 0.55rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.58rem;
+    line-height: 1.4;
+  }
+
+  .creds-old {
+    color: var(--fg-3);
+    text-decoration: line-through;
+  }
+
+  .creds-old:empty {
+    display: none;
+  }
+
+  [data-phase="sealed"] .creds {
+    opacity: 0.3;
+  }
+
+  .shares {
+    position: absolute;
+    right: 0;
+    top: 4px;
+    font-size: 0.58rem;
+    opacity: 0;
+  }
+
+  [data-phase="sealed"] .shares {
+    opacity: 1;
+  }
+
+  /* ---------- 47. eso ---------- */
+  .eso-line {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    top: 56px;
+    border-top: 2px dashed var(--fg-3);
+  }
+
+  .eso-box {
+    position: absolute;
+    top: 56px;
+    translate: 0 -50%;
+    display: grid;
+    gap: 2px;
+    padding: 0.3rem 0.5rem;
+    border: 1.5px solid currentColor;
+    background: var(--bg);
+    font-size: 0.56rem;
+    z-index: 1;
+  }
+
+  .eso-src {
+    left: 0;
+  }
+
+  .eso-dst {
+    right: 0;
+  }
+
+  .ver {
+    justify-self: start;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .eso-gear {
+    position: absolute;
+    left: 50%;
+    top: 56px;
+    translate: -50% -50%;
+    font-size: 1.8rem;
+    line-height: 1;
+    background: var(--bg);
+    z-index: 1;
+  }
+
+  .eso-label {
+    position: absolute;
+    left: 50%;
+    top: 78px;
+    translate: -50% 0;
+    font-size: 0.55rem;
+  }
+
+  .eso-pkt {
+    position: absolute;
+    left: 0;
+    top: 52px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+  }
+
+  /* ---------- 48. sonar ---------- */
+  .cov-num {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 2.4rem;
+    line-height: 1;
+  }
+
+  .cov-label {
+    position: absolute;
+    left: 0;
+    top: 46px;
+    color: var(--fg-3);
+    font-size: 0.56rem;
+  }
+
+  .cov-track {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 22px;
+    height: 14px;
+    border: 1.5px solid currentColor;
+  }
+
+  .cov-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--c);
+    background: var(--fg);
+    transition: width 600ms var(--ease-out);
+  }
+
+  .cov-gate {
+    position: absolute;
+    left: 80%;
+    top: -8px;
+    bottom: -8px;
+    width: 2px;
+    background: var(--fg);
+  }
+
+  .cov-gate span {
+    position: absolute;
+    left: 6px;
+    top: -12px;
+    font-size: 0.52rem;
+    white-space: nowrap;
+  }
+
+  .smells {
+    position: absolute;
+    right: 0;
+    top: 6px;
+    font-size: 0.58rem;
+    color: var(--fg-3);
+  }
+
+  /* ---------- 49. snyk ---------- */
+  .deptree {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 36px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dep {
+    padding: 0.2rem 0.5rem;
+    border: 1.5px solid currentColor;
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 0.6rem;
+    white-space: nowrap;
+  }
+
+  .dep-vuln {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  [data-step="1"] .dep-vuln {
+    background: var(--bg);
+    color: var(--fg);
+    border-style: double;
+    border-width: 3px;
+  }
+
+  .dep-arrow {
+    color: var(--fg-3);
+  }
+
+  .vuln-note {
+    position: absolute;
+    left: 0;
+    bottom: 12px;
+    font-size: 0.58rem;
+    color: var(--fg-2);
+  }
+
   /* ============ Motion ============ */
   @media (prefers-reduced-motion: no-preference) {
     .blink {
@@ -1893,6 +4753,167 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
       animation: led 1.6s steps(1) infinite;
     }
 
+    .tower.is-wobbly {
+      animation: wobble 1.4s ease-in-out infinite;
+    }
+    .tower.is-very-wobbly {
+      animation: wobble-hard 0.9s ease-in-out infinite;
+    }
+    .res.drifting {
+      animation: drift 9s ease-in-out var(--d) forwards;
+    }
+    .disk {
+      animation: spin-disk 3s linear infinite;
+    }
+    .hole-wrap.is-sucking .pkg {
+      animation: suck 0.9s cubic-bezier(0.6, 0, 0.9, 0.5) var(--d) both;
+    }
+    [data-phase="count"] .rocket-wrap {
+      animation: rumble 0.1s linear infinite;
+    }
+    [data-phase="launch"] .flame,
+    [data-phase="count"] .flame {
+      animation: flicker 0.12s ease-in-out infinite alternate;
+    }
+    [data-phase="abort"] .rocket-wrap {
+      animation: shake 0.12s linear 5;
+    }
+    [data-phase="alive"] .cat {
+      animation: catbob 1.2s ease-in-out 0.6s infinite;
+    }
+
+    [data-phase="heal"] .anode,
+    [data-phase="heal"] .apod {
+      animation: syncpulse 0.5s ease-in-out infinite alternate;
+    }
+    [data-phase="drift"] .anode-deploy {
+      animation: shake 0.14s linear 4;
+    }
+    .bird {
+      animation: hop 0.5s ease-in-out infinite;
+    }
+    [data-phase="idle"] .bird,
+    [data-phase="failed"] .bird {
+      animation: none;
+    }
+    [data-phase="ok"] .probe-dot {
+      animation: probe 2s ease-in-out infinite;
+    }
+    [data-phase="sick"] .probe-pod {
+      animation: shake 0.16s linear infinite;
+    }
+    [data-phase="restarting"] .probe-pod svg {
+      animation: respawn 0.8s cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+    [data-phase="stuck"] .hourglass {
+      animation: hourglass 2.4s ease-in-out infinite;
+    }
+    .knode-spare.is-added {
+      animation: pop 0.4s cubic-bezier(0.2, 1.6, 0.4, 1);
+    }
+    .pending-spot.is-waiting {
+      animation: shake 0.16s linear infinite;
+    }
+
+    [data-phase="loop"] .crash-pod {
+      animation: crashloop 2.4s ease-in-out infinite;
+    }
+    [data-phase="running"] .crash-pod {
+      animation: bob 1.6s ease-in-out infinite;
+    }
+    .snow span {
+      animation: snowfall 2.6s linear infinite;
+      animation-delay: calc(var(--i) * -0.45s);
+    }
+    [data-phase="cold"] .lambda-box,
+    [data-phase="starting"] .lambda-box {
+      animation: shiver 0.18s linear infinite;
+    }
+    .heat {
+      animation: steam 1.6s ease-in-out infinite;
+    }
+    [data-phase="broken"] .heart {
+      animation: shake 0.14s linear 4;
+    }
+    [data-phase="love"] .heart {
+      animation: beat 1.2s ease-in-out infinite;
+    }
+    [data-step="2"] .denied {
+      animation: shake 0.14s linear 4;
+    }
+    [data-phase="down"] .region-hot .rdot {
+      animation: led 0.6s steps(1) infinite;
+    }
+
+    .job[data-state="running"]::before {
+      animation: spin 0.9s linear infinite;
+    }
+    .job[data-state="queued"] {
+      animation: ghost 0.7s ease-in-out infinite alternate;
+    }
+    .beam {
+      animation: beam 2.2s ease-in-out infinite alternate;
+    }
+    [data-step="1"] .stamp,
+    [data-step="2"] .stamp {
+      animation: shake 0.14s linear 3;
+    }
+    [data-phase="open"] .bot {
+      animation: knock 3s linear infinite;
+      animation-delay: calc(var(--i) * 0.5s);
+    }
+    [data-phase="closed"] .bot {
+      animation: bounce-off 3s linear infinite;
+      animation-delay: calc(var(--i) * 0.5s);
+    }
+    [data-phase="ok"] .vpkt {
+      animation: egress 2.6s ease-in-out infinite;
+    }
+    [data-phase="nonat"] .vpkt {
+      animation: stranded 2.6s ease-in-out infinite;
+    }
+    :global(.req) {
+      animation: req-pass 2.2s linear forwards;
+    }
+    :global(.req-blocked) {
+      animation: req-block 1.6s ease-in forwards;
+    }
+    .sync {
+      animation: march 1s linear infinite;
+    }
+
+    .syscall {
+      animation: syscall 4.2s linear infinite;
+      animation-delay: calc(var(--i) * 0.7s);
+    }
+    [data-phase="on"] .sys-sus {
+      animation: syscall 4.2s linear infinite, pop 0.3s ease 0s;
+      animation-delay: calc(var(--i) * 0.7s), 0s;
+    }
+    [data-phase="on"] .ebpf-alert {
+      animation: alertblink 4.2s steps(1) infinite;
+      animation-delay: calc(3 * 0.7s + 1.6s);
+    }
+    .wing {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: buzzwing 0.12s linear infinite alternate;
+    }
+    [data-phase="on"] .bee {
+      animation: hover 1.2s ease-in-out infinite;
+    }
+    [data-phase="unsealed"] .dial {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spin 6s linear infinite;
+    }
+    .eso-gear {
+      animation: spin 4s linear infinite;
+    }
+    [data-phase="syncing"] .eso-pkt {
+      animation: esosync 1.4s ease-in-out;
+    }
+
     :global(.js) .scenes:not(.is-visible) * {
       animation-play-state: paused;
     }
@@ -2000,4 +5021,129 @@ for (let i = 0; i < 26; i++) wave += " q10 -6 20 0 t20 0";
 
   /* bill */
   @keyframes printline { from { opacity: 0; transform: translateY(6px); } }
+
+  /* jenga */
+  @keyframes wobble { 0%, 100% { transform: rotate(-1deg); } 50% { transform: rotate(1deg); } }
+  @keyframes wobble-hard { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+
+  /* drift */
+  @keyframes drift { to { transform: translate(var(--dx), var(--dy)) rotate(var(--dr)); } }
+
+  /* node_modules */
+  @keyframes spin-disk { to { transform: rotate(360deg); } }
+  @keyframes suck {
+    0% { transform: translate(var(--sx), var(--sy)) rotate(0); opacity: 0; }
+    15% { opacity: 1; }
+    100% { transform: translate(0, 0) rotate(540deg) scale(0.1); opacity: 0; }
+  }
+
+  /* rocket */
+  @keyframes rumble { 50% { translate: 1px 0; } }
+
+  /* backup */
+  @keyframes catbob { 50% { translate: 0 -2px; } }
+
+  /* argo */
+  @keyframes syncpulse { to { opacity: 0.4; } }
+
+  /* canary */
+  @keyframes hop { 50% { translate: 0 -3px; } }
+
+  /* probe */
+  @keyframes probe {
+    0% { transform: translateX(calc(100cqw - 14cqw - 120px)); opacity: 0; }
+    10% { opacity: 1; }
+    45% { transform: translateX(0); opacity: 1; }
+    50%, 100% { transform: translateX(0); opacity: 0; }
+  }
+  @keyframes respawn { from { transform: scale(0) rotate(-180deg); } }
+
+  /* namespace */
+  @keyframes hourglass { 0%, 40% { rotate: 0deg; } 50%, 90% { rotate: 180deg; } 100% { rotate: 360deg; } }
+
+  /* crashloop */
+  @keyframes crashloop {
+    0%, 20% { transform: none; }
+    35% { transform: translateY(-26px) rotate(0deg); }
+    55% { transform: translateY(0) rotate(-90deg); }
+    80% { transform: translateY(0) rotate(-90deg); opacity: 1; }
+    90% { opacity: 0; transform: translateY(0) rotate(-90deg); }
+    100% { opacity: 1; transform: none; }
+  }
+
+  /* lambda */
+  @keyframes snowfall { from { transform: translateY(-6px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(56px) rotate(90deg); opacity: 0; } }
+  @keyframes shiver { 50% { translate: 1.5px 0; } }
+
+  /* ingress */
+  @keyframes beat { 0%, 100% { scale: 1; } 15% { scale: 1.15; } 30% { scale: 1; } 45% { scale: 1.1; } }
+
+  /* trivy */
+  @keyframes beam { from { top: 0; } to { top: calc(100% - 3px); } }
+
+  /* security group */
+  @keyframes knock {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    70% { transform: translateX(calc(100cqw - 80px)); opacity: 1; }
+    80% { transform: translateX(calc(100cqw - 92px)); }
+    90% { transform: translateX(calc(100cqw - 80px)); opacity: 1; }
+    100% { transform: translateX(calc(100cqw - 80px)); opacity: 0; }
+  }
+  @keyframes bounce-off {
+    0% { transform: translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    50% { transform: translateX(calc(58cqw - 36px)); }
+    70% { transform: translateX(calc(58cqw - 70px)) translateY(14px) rotate(-30deg); opacity: 1; }
+    100% { transform: translateX(calc(58cqw - 90px)) translateY(30px) rotate(-60deg); opacity: 0; }
+  }
+
+  /* vpc */
+  @keyframes egress {
+    0% { transform: translateX(68cqw); opacity: 0; }
+    8% { opacity: 1; }
+    35% { transform: translateX(37cqw); }
+    60% { transform: translateX(24cqw); }
+    88% { transform: translateX(7cqw); opacity: 1; }
+    100% { transform: translateX(7cqw); opacity: 0; }
+  }
+  @keyframes stranded {
+    0% { transform: translateX(68cqw); opacity: 0; }
+    8% { opacity: 1; }
+    40% { transform: translateX(53cqw); }
+    55% { transform: translateX(58cqw); }
+    65% { transform: translateX(53cqw); }
+    80% { transform: translateX(57cqw); opacity: 1; }
+    100% { transform: translateX(57cqw); opacity: 0; }
+  }
+
+  /* waf */
+  @keyframes req-pass { from { transform: translateX(0); } to { transform: translateX(calc(100cqw - 90px)); opacity: 0.2; } }
+  @keyframes req-block {
+    0% { transform: translateX(0); }
+    55% { transform: translateX(calc(56cqw - 90px)); }
+    100% { transform: translateX(calc(56cqw - 130px)) translateY(40px) rotate(-40deg); opacity: 0; }
+  }
+
+  /* rds */
+  @keyframes march { to { background-position: 20px 0; } }
+
+  /* ebpf */
+  @keyframes syscall {
+    0% { transform: translateX(0); opacity: 0; }
+    8% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { transform: translateX(calc(100cqw - 60px)); opacity: 0; }
+  }
+  @keyframes alertblink { 0%, 40% { opacity: 1; } 41%, 100% { opacity: 0; } }
+  @keyframes buzzwing { to { transform: scaleY(0.5); } }
+  @keyframes hover { 50% { translate: 0 -3px; } }
+
+  /* eso */
+  @keyframes esosync {
+    0% { transform: translateX(10cqw); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    100% { transform: translateX(calc(90cqw - 8px)); opacity: 0; }
+  }
 </style>
