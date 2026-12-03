@@ -366,6 +366,164 @@ if (scenesRoot) {
       restart([pour], "is-pouring");
     });
   }
+
+  /* 8. Works on my machine: ship it in a container. */
+  const machine = scenesRoot.querySelector<HTMLElement>('[data-scene="machine"]');
+  if (machine) {
+    const btn = machine.querySelector<HTMLButtonElement>("[data-machine-btn]")!;
+    const status = machine.querySelector<HTMLElement>("[data-machine-status]")!;
+    const hint = machine.querySelector<HTMLElement>("[data-machine-hint]")!;
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      machine.dataset.phase = "shipping";
+      status.textContent = "docker build && docker push…";
+      later("machine", 1200, () => {
+        machine.dataset.phase = "fixed";
+        status.textContent = "prod: works. same container.";
+        hint.textContent = "the machine was the problem all along";
+      });
+      later("machine", 5200, () => {
+        machine.dataset.phase = "broken";
+        status.textContent = "laptop: works. prod: 500.";
+        hint.textContent = "someone edited prod by hand again";
+        btn.textContent = "Ship it again";
+        btn.disabled = false;
+      });
+    });
+  }
+
+  /* 9. Rubber duck: every click, a better question than yours. */
+  const duckScene = scenesRoot.querySelector<HTMLElement>('[data-scene="duck"]');
+  if (duckScene) {
+    const duck = duckScene.querySelector<HTMLButtonElement>("[data-duck]")!;
+    const bubble = duckScene.querySelector<HTMLElement>("[data-duck-bubble]")!;
+    const count = duckScene.querySelector<HTMLElement>("[data-duck-count]")!;
+    const questions = [
+      "Quack. Is it DNS?",
+      "Quack. What do the logs actually say?",
+      "Quack. Did you try turning it off and on again?",
+      "Quack. Is the env var set where it runs?",
+      "Quack. Did you push to the right branch?",
+      "Quack. Is the pod even running?",
+      "Quack. Have you checked the YAML indentation?",
+      "Quack. Could it be cached?",
+      "Quack. What changed since it last worked?",
+      "Quack. Did you read the error, all of it?",
+    ];
+    let asked = 0;
+    let last = -1;
+    duck.addEventListener("click", () => {
+      let i = Math.floor(Math.random() * questions.length);
+      if (i === last) i = (i + 1) % questions.length;
+      last = i;
+      bubble.textContent = questions[i];
+      count.textContent = String(++asked);
+      restart([duck], "is-quack");
+      restart([bubble], "is-new");
+    });
+  }
+
+  /* 10. 3 AM on-call: tap the buzzing phone to acknowledge. */
+  const pager = scenesRoot.querySelector<HTMLElement>('[data-scene="pager"]');
+  if (pager) {
+    const phone = pager.querySelector<HTMLButtonElement>("[data-pager]")!;
+    const status = pager.querySelector<HTMLElement>("[data-pager-status]")!;
+    const card = pager.querySelector<HTMLElement>("[data-pager-card]")!;
+    const note = pager.querySelector<HTMLElement>("[data-pager-note]")!;
+    let acks = 0;
+    phone.addEventListener("click", () => {
+      if (pager.dataset.phase === "awake") return;
+      pager.dataset.phase = "awake";
+      acks++;
+      status.textContent = "ack'd. it was DNS.";
+      card.textContent = "acknowledged: disk 97% on prod-db";
+      note.textContent = `Pages acknowledged at 3 AM: ${acks}`;
+      later("pager", 4000, () => {
+        pager.dataset.phase = "asleep";
+        status.textContent = "on-call. asleep.";
+        card.textContent = "PagerDuty: disk 97% on prod-db";
+      });
+    });
+  }
+
+  /* 11. YAML: one space breaks it; fix it and another line breaks. */
+  const yaml = scenesRoot.querySelector<HTMLElement>('[data-scene="yaml"]');
+  if (yaml) {
+    const btn = yaml.querySelector<HTMLButtonElement>("[data-yaml-btn]")!;
+    const status = yaml.querySelector<HTMLElement>("[data-yaml-status]")!;
+    const hint = yaml.querySelector<HTMLElement>("[data-yaml-hint]")!;
+    const lines = [...yaml.querySelectorAll<HTMLElement>("[data-yaml-line]")];
+    btn.addEventListener("click", () => {
+      btn.disabled = true;
+      yaml.dataset.phase = "fixed";
+      status.textContent = "deployment.apps/web configured";
+      hint.textContent = "it deployed. for now.";
+      later("yaml", 3200, () => {
+        const bad = lines.findIndex((l) => l.classList.contains("y-bad"));
+        lines[bad]?.classList.remove("y-bad");
+        let n = Math.floor(Math.random() * lines.length);
+        if (n === bad) n = (n + 1) % lines.length;
+        lines[n].classList.add("y-bad");
+        yaml.dataset.phase = "broken";
+        status.textContent = "error: mapping values are not allowed here";
+        hint.textContent = "someone touched it again";
+        btn.disabled = false;
+      });
+    });
+  }
+
+  /* 12. Load balancer: round-robin requests; click a server to take it down. */
+  const lb = scenesRoot.querySelector<HTMLElement>('[data-scene="lb"]');
+  if (lb) {
+    const stage = lb.querySelector<HTMLElement>("[data-lb-stage]")!;
+    const servers = [...lb.querySelectorAll<HTMLButtonElement>("[data-lb-server]")];
+    const status = lb.querySelector<HTMLElement>("[data-lb-status]")!;
+    const served = lb.querySelector<HTMLElement>("[data-lb-served]")!;
+    const centres = [18, 56, 94];
+    let next = 0;
+    let total = 0;
+
+    const healthy = () => servers.filter((s) => !s.hasAttribute("data-down"));
+    const updateStatus = () => {
+      const up = healthy().length;
+      status.textContent =
+        up === 3 ? "3/3 healthy" : up === 0 ? "0/3 healthy. it's a holiday." : `${up}/3 healthy, rerouting`;
+    };
+
+    servers.forEach((server, i) =>
+      server.addEventListener("click", () => {
+        if (server.hasAttribute("data-down")) return;
+        server.setAttribute("data-down", "");
+        server.setAttribute("aria-label", `Server ${i + 1} is down`);
+        updateStatus();
+        later(`lb${i}`, 6000, () => {
+          server.removeAttribute("data-down");
+          server.setAttribute("aria-label", `Take server ${i + 1} down`);
+          updateStatus();
+        });
+      }),
+    );
+
+    window.setInterval(() => {
+      if (reduceMotion || !lb.hasAttribute("data-active") || !scenesRoot.classList.contains("is-visible")) return;
+      const up = healthy();
+      if (!up.length) return;
+      let target = servers[next % 3];
+      for (let k = 0; k < 3 && target.hasAttribute("data-down"); k++) target = servers[++next % 3];
+      next++;
+      const index = servers.indexOf(target);
+      const dot = document.createElement("span");
+      dot.className = "lb-dot";
+      dot.style.setProperty("--ty", `${centres[index]}px`);
+      stage.append(dot);
+      dot.addEventListener("animationend", () => {
+        dot.remove();
+        served.textContent = String(++total);
+        target.classList.add("is-hit");
+        window.setTimeout(() => target.classList.remove("is-hit"), 140);
+      });
+    }, 420);
+  }
 }
 
 /* ---------------------------------------------------------------
