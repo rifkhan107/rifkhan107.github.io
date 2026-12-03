@@ -1903,6 +1903,27 @@ h4 {
 /* ------------------------------------------------------------------
    Scene band, between the hero and Now
 ------------------------------------------------------------------- */
+.scene-band {
+  display: none;
+}
+
+.js .scene-band {
+  display: block;
+}
+
+.js .scene-band[hidden] {
+  display: none;
+}
+
+.scene-slot {
+  display: grid;
+  place-items: center;
+  min-height: 222px;
+  color: var(--fg-3);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
 .band-inner {
   display: grid;
   gap: 1rem;
