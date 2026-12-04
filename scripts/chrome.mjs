@@ -56,6 +56,48 @@ export async function serveDir(dir) {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const START_TIMEOUT = 30_000;
+
+/**
+ * Launch Chrome with a DevTools port it picks itself (so it can never clash
+ * with another process) and read that port from its "DevTools listening on"
+ * line. Rejects with Chrome's own output if it exits or stalls.
+ */
+function launch(chromePath, profile) {
+  return new Promise((resolve, reject) => {
+    const chrome = spawn(
+      chromePath,
+      [
+        "--headless=new",
+        "--disable-gpu",
+        "--hide-scrollbars",
+        "--no-first-run",
+        "--remote-debugging-port=0",
+        `--user-data-dir=${profile}`,
+        // Ubuntu 24.04 runners block Chrome's sandbox; we only render our own pages.
+        ...(process.env.CI ? ["--no-sandbox"] : []),
+        "about:blank",
+      ],
+      { stdio: ["ignore", "ignore", "pipe"] },
+    );
+    let log = "";
+    const done = (err, port) => {
+      clearTimeout(timer);
+      if (err) {
+        chrome.kill();
+        reject(new Error(`${err}${log.trim() ? `\n${log.trim().slice(-1500)}` : ""}`));
+      } else resolve({ chrome, port });
+    };
+    const timer = setTimeout(() => done(`Chrome did not start within ${START_TIMEOUT / 1000} s`), START_TIMEOUT);
+    chrome.stderr.on("data", (chunk) => {
+      log += chunk;
+      const port = log.match(/DevTools listening on ws:\/\/[^\s/]+:(\d+)\//)?.[1];
+      if (port) done(null, Number(port));
+    });
+    chrome.on("error", (err) => done(`Chrome could not be launched: ${err.message}`));
+    chrome.on("exit", (code) => done(`Chrome exited with code ${code} before starting`));
+  });
+}
 
 /**
  * Start headless Chrome, open one page and hand `fn` a DevTools `send`
@@ -64,31 +106,31 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  */
 export async function withChrome(chromePath, fn) {
   const profile = await mkdtemp(join(tmpdir(), "rifkhan-chrome-"));
-  const debugPort = 9600 + Math.floor(Math.random() * 300);
-  const chrome = spawn(chromePath, [
-    "--headless=new",
-    "--disable-gpu",
-    "--hide-scrollbars",
-    "--no-first-run",
-    `--remote-debugging-port=${debugPort}`,
-    `--user-data-dir=${profile}`,
-    // Ubuntu 24.04 runners block Chrome's sandbox; we only render our own pages.
-    ...(process.env.CI ? ["--no-sandbox"] : []),
-    "about:blank",
-  ]);
-
+  let chrome;
   let ws;
   try {
-    let targets;
-    for (let i = 0; i < 75 && !targets; i++) {
+    // A fresh CI machine can be slow to start Chrome the first time; try twice.
+    let port;
+    for (let attempt = 1; attempt <= 2 && !chrome; attempt++) {
       try {
-        targets = await (await fetch(`http://127.0.0.1:${debugPort}/json`)).json();
-      } catch {
-        await sleep(200);
+        ({ chrome, port } = await launch(chromePath, profile));
+      } catch (err) {
+        if (attempt === 2) throw err;
+        console.warn(`[chrome] first launch failed, retrying: ${err.message.split("\n")[0]}`);
       }
     }
-    const page = targets?.find((t) => t.type === "page");
-    if (!page) throw new Error("Chrome did not start");
+
+    let page;
+    for (let i = 0; i < 50 && !page; i++) {
+      try {
+        const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+        page = targets.find((t) => t.type === "page");
+      } catch {
+        /* not ready yet */
+      }
+      if (!page) await sleep(200);
+    }
+    if (!page) throw new Error("Chrome started but opened no page");
 
     ws = new WebSocket(page.webSocketDebuggerUrl);
     await new Promise((resolve, reject) => {
@@ -129,7 +171,7 @@ export async function withChrome(chromePath, fn) {
     return await fn({ send, open, evaluate });
   } finally {
     ws?.close();
-    chrome.kill();
+    chrome?.kill();
     await sleep(300);
     await rm(profile, { recursive: true, force: true }).catch(() => {});
   }
