@@ -10,23 +10,29 @@ const restart = (els: Iterable<Element>, cls: string) => {
   list.forEach((el) => el.classList.add(cls));
 };
 
-/** Choose one scene before the band is shown, never the same one twice in a row. */
-export function pickScene(root: HTMLElement) {
-  const scenes = root.querySelectorAll<HTMLElement>("[data-scene]");
+/**
+ * Choose one scene before the band is shown: the one named in ?scene= if it
+ * exists, otherwise a random one, never the same one twice in a row.
+ * Returns true when the requested scene was found.
+ */
+export function pickScene(root: HTMLElement, wanted?: string | null) {
+  const scenes = [...root.querySelectorAll<HTMLElement>("[data-scene]")];
   let last = -1;
   try {
     last = Number(localStorage.getItem("scene") ?? -1);
   } catch {
     /* fine without storage */
   }
-  let pick = Math.floor(Math.random() * scenes.length);
-  if (pick === last) pick = (pick + 1) % scenes.length;
+  const asked = wanted ? scenes.findIndex((s) => s.dataset.scene === wanted) : -1;
+  let pick = asked >= 0 ? asked : Math.floor(Math.random() * scenes.length);
+  if (asked < 0 && pick === last) pick = (pick + 1) % scenes.length;
   scenes.forEach((s, i) => s.toggleAttribute("data-active", i === pick));
   try {
     localStorage.setItem("scene", String(pick));
   } catch {
     /* fine without storage */
   }
+  return asked >= 0;
 }
 
 /** Wire up every interactive scene inside the band. */
@@ -48,6 +54,25 @@ export function initScenes(scenesRoot: HTMLElement) {
       } catch {
         /* fine without storage */
       }
+    });
+  }
+
+  // Copies a link that opens the band on the scene showing right now.
+  const copy = scenesRoot.querySelector<HTMLButtonElement>("[data-scene-copy]");
+  if (copy && navigator.clipboard) {
+    copy.hidden = false;
+    let reset = 0;
+    copy.addEventListener("click", async () => {
+      const id = scenes.find((s) => s.hasAttribute("data-active"))?.dataset.scene;
+      if (!id) return;
+      try {
+        await navigator.clipboard.writeText(`${location.origin}/?scene=${id}`);
+        copy.textContent = "link copied ✓";
+      } catch {
+        copy.textContent = "couldn't copy";
+      }
+      clearTimeout(reset);
+      reset = window.setTimeout(() => (copy.textContent = "copy link"), 1800);
     });
   }
 

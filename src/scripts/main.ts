@@ -214,16 +214,20 @@ if (band) {
       if (!fragment) throw new Error("scenes: markup missing");
       const [mod] = await Promise.all([import("./scenes"), ...styles]);
       const node = document.importNode(fragment, true);
-      mod.pickScene(node);
+      const found = mod.pickScene(node, wanted);
       slot?.replaceWith(node);
       mod.initScenes(node);
+      if (found) band.scrollIntoView({ block: "center" });
     } catch {
       band.hidden = true;
     }
   };
+  // A shared link (/?scene=tflock) loads the band straight away and scrolls to it.
+  const wanted = new URLSearchParams(location.search).get("scene");
   const start = () =>
     "requestIdleCallback" in window ? requestIdleCallback(() => loadScenes(), { timeout: 2000 }) : setTimeout(loadScenes, 300);
-  if (document.readyState === "complete") start();
+  if (wanted) loadScenes();
+  else if (document.readyState === "complete") start();
   else addEventListener("load", start, { once: true });
 }
 
