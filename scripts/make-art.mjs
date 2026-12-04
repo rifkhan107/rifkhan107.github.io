@@ -8,10 +8,11 @@
 import sharp from "sharp";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { existsSync } from "node:fs";
 
 const OUT = "src/assets/art";
 const badgeDir = process.argv[2];
-const BADGES = ["cka", "aws-saa", "gitops-scale", "terraform", "gitops-fund", "aws-ccp", "azure-fund", "google-it"];
+const BADGES = ["ckad", "cka", "aws-saa", "gitops-scale", "terraform", "gitops-fund", "aws-ccp", "azure-fund", "google-it"];
 
 await mkdir(OUT, { recursive: true });
 
@@ -49,6 +50,8 @@ async function dither(input, file, size, tune = (s) => s, height = size) {
 
 if (badgeDir) {
   for (const id of BADGES) {
+    // Only the badges whose source is in the folder are regenerated.
+    if (!existsSync(join(badgeDir, `${id}.img`))) continue;
     await dither(join(badgeDir, `${id}.img`), `badge-${id}.png`, 260, (s) => s.normalise().linear(1.15, -10));
   }
 }

@@ -154,6 +154,12 @@ export interface Cert {
 
 export const certifications: Cert[] = [
   {
+    title: "Certified Kubernetes Application Developer",
+    issuer: "The Linux Foundation",
+    issued: "Jun 2026",
+    badge: "ckad",
+  },
+  {
     title: "Certified Kubernetes Administrator",
     issuer: "The Linux Foundation",
     issued: "Jan 2026",
@@ -216,7 +222,7 @@ export const now = {
   updated: "Dec 2026",
   // Shown under "Changes to be committed". Fill in when you can share it.
   nextRole: "",
-  studying: { text: "CKAD, practising in ckad2026", href: "https://github.com/rifkhan107/ckad2026" },
+  studying: { text: "", href: "" },
   learning: "",
   openTo: "",
 };
@@ -249,7 +255,7 @@ export const repos: RepoEntry[] = [
   },
   {
     name: "ckad2026",
-    description: "Hands-on Kubernetes practice for the CKAD exam.",
+    description: "Hands-on Kubernetes practice I used to pass the CKAD in June 2026.",
     language: "Shell",
   },
   {
