@@ -1,0 +1,43 @@
+name: Build check
+
+# Builds every pull request before it can be merged, so a broken build
+# is caught here instead of on the live site.
+on:
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check every scene has a unique id and a title
+        run: |
+          ids=$(grep -o 'data-scene="[a-z0-9]*"' dist/scenes-fragment/index.html | cut -d'"' -f2 | sort)
+          echo "$(echo "$ids" | wc -l) scenes"
+          dups=$(echo "$ids" | uniq -d)
+          if [ -n "$dups" ]; then echo "Duplicate scene ids: $dups"; exit 1; fi
+          missing=""
+          for id in $ids; do
+            grep -q "href=\"#$id\"" dist/scenes/index.html || missing="$missing $id"
+          done
+          if [ -n "$missing" ]; then echo "Add these to src/data/scenes.ts:$missing"; exit 1; fi

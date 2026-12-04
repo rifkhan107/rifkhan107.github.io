@@ -2199,6 +2199,7 @@ $ vim pod.yaml   <span class="muted"># send help</span></pre>
   </div>
 
   <button type="button" class="scene-next" data-scene-next hidden>another one ↻</button>
+  <button type="button" class="scene-next scene-copy" data-scene-copy hidden>copy link</button>
 </div>
 
 
@@ -2322,6 +2323,10 @@ $ vim pod.yaml   <span class="muted"># send help</span></pre>
 
   .scene-next[hidden] {
     display: none;
+  }
+
+  .scene-copy {
+    margin-left: 1.25rem;
   }
 
   /* ---------- 1. pods ---------- */
@@ -8811,7 +8816,8 @@ $ vim pod.yaml   <span class="muted"># send help</span></pre>
       animation: led 0.8s steps(1) infinite;
     }
 
-    :global(.js) .scenes:not(.is-visible) * {
+    :global(.js) .scenes:not(.is-visible) *,
+    :global(.js) .scene.is-off * {
       animation-play-state: paused;
     }
   }

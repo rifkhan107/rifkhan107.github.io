@@ -1941,6 +1941,14 @@ h4 {
   margin-top: 0.25rem;
 }
 
+.band-label .band-all {
+  margin-top: 0.75rem;
+}
+
+.band-all a {
+  text-underline-offset: 0.2em;
+}
+
 .now {
   margin-top: clamp(4rem, 8vw, 6rem);
 }

@@ -32,12 +32,21 @@ with dev.to articles fetched at build time, into the dated history the page draw
 | Favicon, social image | `public/`, regenerate with `node scripts/make-icons.mjs` |
 | Scene markup and styles | `src/components/Scenes.astro` |
 | Scene behaviour | `src/scripts/scenes.ts` |
+| Scene titles and topics | `src/data/scenes.ts` |
+| All-scenes page | `src/pages/scenes.astro` |
 
 ## Live from production: 100 scenes
 
 Under the hero photo, a band plays one small animated DevOps joke, picked at random on each
 visit (never the same one twice in a row). Most scenes react to clicks and step through a few
-steps; "another one ↻" picks a new one.
+steps; "another one ↻" picks a new one, and "copy link" copies a link to the scene showing.
+
+- **Links to one scene:** `/?scene=<id>`, for example
+  [rifkhan.com/?scene=tflock](https://rifkhan.com/?scene=tflock), loads the band straight away
+  on that scene and scrolls to it. An unknown id falls back to a random scene.
+- **All of them at once:** [rifkhan.com/scenes/](https://rifkhan.com/scenes/) shows every scene
+  as a card, with topic filters and a plain index by topic. Cards that are off screen pause
+  their animations.
 
 The band costs nothing on first load. The page ships with an empty slot, and once it has
 finished loading, `main.ts` fetches `/scenes-fragment/` (all 100 scenes, about 23 KB gzipped)
@@ -96,10 +105,15 @@ Release rocket
 2. In `scenes.ts`, add its behaviour at the end of `initScenes`. Most scenes call
    `stepper(name, steps)`: each click sets `data-step` and updates the status, hint and
    button text, and CSS styles each step with `[data-scene="name"][data-step="1"]`.
-3. Don't use `{` or `}` in scene text in the markup, because Astro reads them as expressions.
+3. In `src/data/scenes.ts`, give it a title and a topic. The `/scenes` page uses these, and
+   the build check fails if a scene is missing.
+4. Don't use `{` or `}` in scene text in the markup, because Astro reads them as expressions.
    Write them as `&#123;` and `&#125;`, or set the text from `scenes.ts`.
 
 ## Deploy
+
+Every pull request is built by `.github/workflows/ci.yml` before it can be merged. It also
+checks that each scene has a unique id and a title.
 
 Pushing to `main` builds and deploys to GitHub Pages via `.github/workflows/deploy.yml`.
 The workflow also runs every Monday so new dev.to posts appear automatically.

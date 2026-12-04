@@ -1,0 +1,305 @@
+---
+// All 100 DevOps scenes on one page, with topic filters and a plain index.
+// The cards are built in the browser around the scene markup; the index
+// below them is plain HTML, so search engines and no-JS visitors see it.
+import Base from "../layouts/Base.astro";
+import Scenes from "../components/Scenes.astro";
+import { sceneMeta, topics } from "../data/scenes";
+
+const ids = Object.keys(sceneMeta);
+const byTopic = topics
+  .map((t) => ({ ...t, ids: ids.filter((id) => sceneMeta[id].topic === t.key) }))
+  .filter((t) => t.ids.length);
+const data = JSON.stringify({ meta: sceneMeta, topics });
+---
+
+<Base
+  title="100 DevOps scenes | Mohamed Rifkhan"
+  description={`${ids.length} small black-and-white jokes from production: Kubernetes, Terraform, AWS, CI/CD, SRE, security and Linux. Most of them react when you click.`}
+>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <a class="sp-back" href="/">← rifkhan.com</a>
+    <div class="header-actions">
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
+        <svg class="i-dark" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>
+        <svg class="i-light" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></g></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="wrap sp">
+    <div class="sp-head">
+      <h1 class="h2">DevOps scenes</h1>
+      <p class="sp-lede">
+        {ids.length} small jokes from production, in black and white. The home page plays one at random;
+        here they all run at once. Most of them react when you click.
+      </p>
+    </div>
+
+    <div class="filters sp-filters" role="group" aria-label="Show one topic" data-sp-filters hidden>
+      <button class="ref ref-btn" type="button" data-topic="all" aria-pressed="true">all</button>
+      {
+        byTopic.map((t) => (
+          <button class="ref ref-btn" type="button" data-topic={t.key} aria-pressed="false">
+            {t.label.toLowerCase()}
+          </button>
+        ))
+      }
+      <span class="sp-count mono muted" data-sp-count aria-live="polite"></span>
+    </div>
+
+    <div class="sp-grid" data-sp-grid>
+      <Scenes />
+    </div>
+
+    <section class="sp-index" aria-labelledby="sp-index-title">
+      <h2 class="sp-index-title" id="sp-index-title">All {ids.length}, by topic</h2>
+      <div class="sp-index-cols">
+        {
+          byTopic.map((t) => (
+            <div class="sp-topic">
+              <h3 class="mono">
+                {t.label} <span class="muted">({t.ids.length})</span>
+              </h3>
+              <ul>
+                {t.ids.map((id) => (
+                  <li>
+                    <a href={`#${id}`} data-sp-jump>
+                      {sceneMeta[id].title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+
+  <script type="application/json" id="sp-data" set:html={data} />
+
+  <script>
+    import "../scripts/main.ts";
+    import { initScenes } from "../scripts/scenes";
+
+    type Meta = Record<string, { title: string; topic: string }>;
+    const { meta, topics } = JSON.parse(document.getElementById("sp-data")!.textContent!) as {
+      meta: Meta;
+      topics: { key: string; label: string }[];
+    };
+    const label = Object.fromEntries(topics.map((t) => [t.key, t.label]));
+    const root = document.querySelector<HTMLElement>("[data-scenes]")!;
+
+    // The band's own buttons don't apply when every scene is showing.
+    root.querySelectorAll("[data-scene-next], [data-scene-copy]").forEach((b) => b.remove());
+
+    // Wrap each scene in a card with its number, title and topic.
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-scene]")].map((scene, i) => {
+      const id = scene.dataset.scene!;
+      const info = meta[id] ?? { title: id, topic: "ops" };
+      scene.setAttribute("data-active", "");
+      const card = document.createElement("article");
+      card.className = "sp-card";
+      card.id = id;
+      card.dataset.topic = info.topic;
+      const head = document.createElement("header");
+      const num = document.createElement("span");
+      num.className = "sp-num mono";
+      num.textContent = String(i + 1).padStart(2, "0");
+      const h = document.createElement("h2");
+      h.textContent = info.title;
+      const tag = document.createElement("a");
+      tag.className = "sp-tag mono";
+      tag.href = `/?scene=${id}`;
+      tag.textContent = label[info.topic] ?? info.topic;
+      tag.title = "Open this scene on the home page";
+      head.append(num, h, tag);
+      scene.before(card);
+      card.append(head, scene);
+      return card;
+    });
+
+    // Pause the animations of cards that are scrolled out of view.
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => e.target.querySelector(".scene")?.classList.toggle("is-off", !e.isIntersecting));
+    });
+    cards.forEach((c) => io.observe(c));
+
+    initScenes(root);
+
+    // Topic filters.
+    const bar = document.querySelector<HTMLElement>("[data-sp-filters]")!;
+    const count = document.querySelector<HTMLElement>("[data-sp-count]")!;
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>("[data-topic]")];
+    const show = (topic: string) => {
+      let shown = 0;
+      cards.forEach((c) => {
+        const on = topic === "all" || c.dataset.topic === topic;
+        c.hidden = !on;
+        if (on) shown++;
+      });
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.topic === topic)));
+      count.textContent = `${shown} of ${cards.length}`;
+    };
+    buttons.forEach((b) => b.addEventListener("click", () => show(b.dataset.topic!)));
+    bar.hidden = false;
+    show("all");
+
+    // Index links: show everything again, then jump to the card.
+    document.querySelectorAll<HTMLAnchorElement>("[data-sp-jump]").forEach((a) =>
+      a.addEventListener("click", () => show("all")),
+    );
+
+    // The cards didn't exist when the browser tried to follow #id.
+    if (location.hash) document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  </script>
+</Base>
+
+<style is:global>
+  .sp-back {
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .sp-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .sp {
+    padding-bottom: clamp(4rem, 8vw, 6rem);
+  }
+
+  .sp-head {
+    display: grid;
+    gap: 1rem;
+    padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .sp-lede {
+    max-width: 58ch;
+    color: var(--fg-2);
+    font-size: 1.1rem;
+  }
+
+  .sp-filters {
+    margin-top: 1.75rem;
+    align-items: center;
+  }
+
+  .sp-filters[hidden] {
+    display: none;
+  }
+
+  .sp-count {
+    margin-left: auto;
+    font-size: 0.8rem;
+  }
+
+  .sp-grid {
+    margin-top: 1.75rem;
+  }
+
+  .sp-grid .scenes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 28px;
+  }
+
+  .sp-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 16px 18px 12px;
+    border: 1.5px solid var(--fg);
+    background: var(--bg);
+    box-shadow: 6px 6px 0 var(--fg);
+    scroll-margin-top: 1.5rem;
+  }
+
+  .sp-card[hidden] {
+    display: none;
+  }
+
+  .sp-card header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+  }
+
+  .sp-num {
+    font-size: 0.75rem;
+    color: var(--fg-3);
+  }
+
+  .sp-card h2 {
+    flex: 1;
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: 1.45rem;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .sp-tag {
+    padding: 1px 8px;
+    border: 1.2px solid var(--fg);
+    border-radius: 999px;
+    font-size: 0.68rem;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .sp-tag:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .sp-index {
+    margin-top: clamp(3.5rem, 7vw, 5rem);
+    padding-top: 2rem;
+    border-top: 1.5px solid var(--fg);
+  }
+
+  .sp-index-title {
+    font-family: var(--display);
+    font-variation-settings: var(--display-settings);
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    line-height: 1;
+  }
+
+  .sp-index-cols {
+    margin-top: 1.75rem;
+    columns: 240px;
+    column-gap: 2.5rem;
+  }
+
+  .sp-topic {
+    break-inside: avoid;
+    margin-bottom: 1.75rem;
+  }
+
+  .sp-topic h3 {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .sp-topic ul {
+    display: grid;
+    gap: 0.25rem;
+    list-style: none;
+    padding: 0;
+  }
+
+  .sp-topic a {
+    text-underline-offset: 0.2em;
+  }
+</style>
