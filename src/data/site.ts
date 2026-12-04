@@ -158,6 +158,7 @@ export const certifications: Cert[] = [
     issuer: "The Linux Foundation",
     issued: "Jun 2026",
     badge: "ckad",
+    url: "https://www.credly.com/badges/ec1dfb44-c389-4bd8-a0c1-8c6bcfe4f346/public_url",
   },
   {
     title: "Certified Kubernetes Administrator",
