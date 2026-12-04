@@ -1,4 +1,5 @@
-// Generates the favicons (the pod face from the scenes) and the social preview image.
+// Generates the favicons (the pod face from the scenes).
+// The social preview image is made by scripts/make-og.mjs.
 // Run with: node scripts/make-icons.mjs
 import sharp from "sharp";
 import { writeFile } from "node:fs/promises";
@@ -53,12 +54,4 @@ await sharp(Buffer.from(pod(0)), { density: 72 * (180 / 64) * 4 })
   .png({ compressionLevel: 9 })
   .toFile("public/apple-touch-icon.png");
 
-// ---- Social preview image ----
-const og = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <rect width="1200" height="630" fill="#000"/>
-  <text x="72" y="300" fill="#fff" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="150" letter-spacing="-6">Mohamed</text>
-  <text x="72" y="440" fill="#fff" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="150" letter-spacing="-6">Rifkhan</text>
-  <text x="76" y="548" fill="#fff" fill-opacity="0.72" font-family="Arial, sans-serif" font-size="36">DevOps engineer working with AWS, Azure and Kubernetes</text>
-</svg>`;
-await sharp(Buffer.from(og)).png({ compressionLevel: 9, palette: true }).toFile("public/og-image.png");
 console.log("icons written");

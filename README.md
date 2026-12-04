@@ -26,15 +26,32 @@ with dev.to articles fetched at build time, into the dated history the page draw
 | Page structure | `src/pages/index.astro` |
 | Styles and design tokens | `src/styles/global.css` |
 | Client-side behaviour | `src/scripts/main.ts` |
-| Portrait | `src/assets/portrait.jpg` (optimised to AVIF/WebP at build) |
+| Portrait | `src/assets/mohamed-rifkhan.jpg` (optimised to AVIF/WebP at build) |
 | Certification badges | `src/assets/art/`, 1-bit images made by `node scripts/make-art.mjs <badge-dir>` |
 | Name and heading font | `--display` in `src/styles/global.css` |
-| Favicon, social image | `public/`, regenerate with `node scripts/make-icons.mjs` |
+| Favicon | `public/`, regenerate with `node scripts/make-icons.mjs` |
+| Social preview, square portrait | `public/og-image.jpg`, `public/mohamed-rifkhan.jpg`, regenerate with `node scripts/make-og.mjs` |
+| Structured data for search | `src/data/seo.ts` |
+| Sitemap, robots.txt | `src/pages/sitemap.xml.ts`, `src/pages/robots.txt.ts` |
 | Scene markup and styles | `src/components/Scenes.astro` |
 | Scene behaviour | `src/scripts/scenes.ts` |
 | Scene titles and topics | `src/data/scenes.ts` |
 | All-scenes page | `src/pages/scenes.astro` |
 | Résumé page and PDF | `src/pages/resume.astro`, printed by `scripts/make-resume-pdf.mjs` |
+
+## Search engines
+
+- **Structured data:** every page carries schema.org JSON-LD from `src/data/seo.ts`. It
+  describes a `Person`: name and alternate names, photo, job, certifications, university,
+  skills and profiles. The home page is also marked as the `ProfilePage` about that person.
+  Check it with Google's [Rich Results Test](https://search.google.com/test/rich-results).
+- **Images:** `/mohamed-rifkhan.jpg` is the portrait at a stable URL for the structured data
+  and the image sitemap. `/og-image.jpg` is the preview shown when a link is shared. Both come
+  from `node scripts/make-og.mjs`; re-run it if the portrait, name or role changes.
+- **Sitemap:** `/sitemap.xml` lists the home page (with the portrait), the résumé and its PDF,
+  and `/scenes/`. `/robots.txt` points to it and keeps crawlers out of `/scenes-fragment/`.
+- **Google Search Console:** the domain is verified there with a DNS record, and the sitemap
+  is submitted there.
 
 ## Résumé
 

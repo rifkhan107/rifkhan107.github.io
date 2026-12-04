@@ -16,6 +16,7 @@ import {
   community,
 } from "../data/site";
 import { getPosts } from "../data/posts";
+import { structuredData, ogImage } from "../data/seo";
 
 const posts = await getPosts(3);
 const site = Astro.site!.toString().replace(/\/$/, "");
@@ -28,6 +29,9 @@ const contacts = [
     .filter((s) => ["linkedin", "github"].includes(s.id))
     .map((s) => ({ label: bare(s.href), href: s.href })),
 ];
+const pageUrl = new URL("/resume/", Astro.site);
+const title = `${profile.name} | Résumé`;
+const ld = structuredData(Astro.site!, { url: pageUrl, title });
 const range = (start: string, end: string) => `${start} – ${end}`;
 const monthYear = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
@@ -38,12 +42,20 @@ const monthYear = (iso: string) =>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{profile.name} | Résumé</title>
+    <title>{title}</title>
     <meta name="description" content={`Résumé of ${profile.name}, ${profile.role}. ${resume.summary}`} />
     <meta name="author" content={profile.name} />
     <link rel="canonical" href={`${site}/resume/`} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={resume.summary} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={new URL(ogImage.path, Astro.site)} />
+    <meta property="og:image:alt" content={ogImage.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(ld)} />
   </head>
   <body>
     <nav class="bar" aria-label="Résumé">
