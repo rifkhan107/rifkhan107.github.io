@@ -30,6 +30,11 @@ jobs:
         run: npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check the résumé PDF was built
+        run: |
+          pdf=$(grep -o "file: \"[^\"]*.pdf\"" src/data/site.ts | cut -d\" -f2)
+          test -s "dist/$pdf" || { echo "dist/$pdf is missing"; exit 1; }
+          echo "dist/$pdf: $(wc -c < "dist/$pdf") bytes"
       - name: Check every scene has a unique id and a title
         run: |
           ids=$(grep -o 'data-scene="[a-z0-9]*"' dist/scenes-fragment/index.html | cut -d'"' -f2 | sort)

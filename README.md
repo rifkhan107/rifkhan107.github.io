@@ -34,6 +34,19 @@ with dev.to articles fetched at build time, into the dated history the page draw
 | Scene behaviour | `src/scripts/scenes.ts` |
 | Scene titles and topics | `src/data/scenes.ts` |
 | All-scenes page | `src/pages/scenes.astro` |
+| Résumé page and PDF | `src/pages/resume.astro`, printed by `scripts/make-resume-pdf.mjs` |
+
+## Résumé
+
+[rifkhan.com/resume/](https://rifkhan.com/resume/) is the résumé as a page, built from the same
+data in `src/data/site.ts` (the summary line is `resume.summary`). After every build,
+`scripts/make-resume-pdf.mjs` prints it with headless Chrome to
+[`/mohamed-rifkhan-resume.pdf`](https://rifkhan.com/mohamed-rifkhan-resume.pdf) (A4), so the
+PDF always matches the site. The "Résumé" button in the hero and the command palette link to it.
+
+GitHub's build machines include Chrome. Locally the script finds Chrome in its usual place, or
+you can set `CHROME_PATH`. Without Chrome, a local build skips the PDF with a warning, but a
+CI build fails.
 
 ## Live from production: 100 scenes
 
@@ -113,7 +126,7 @@ Release rocket
 ## Deploy
 
 Every pull request is built by `.github/workflows/ci.yml` before it can be merged. It also
-checks that each scene has a unique id and a title.
+checks that the résumé PDF was produced and that each scene has a unique id and a title.
 
 Pushing to `main` builds and deploys to GitHub Pages via `.github/workflows/deploy.yml`.
 The workflow also runs every Monday so new dev.to posts appear automatically.
