@@ -1,0 +1,437 @@
+---
+// The résumé, built from src/data/site.ts. It is a page of its own (always
+// black on white, A4) and scripts/make-resume-pdf.mjs prints it to a PDF
+// after every build, so the download is never out of date.
+import "@fontsource-variable/bodoni-moda/opsz.css";
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource-variable/geist-mono/wght.css";
+import {
+  profile,
+  socials,
+  resume,
+  experience,
+  education,
+  skills,
+  certifications,
+  community,
+} from "../data/site";
+import { getPosts } from "../data/posts";
+
+const posts = await getPosts(3);
+const site = Astro.site!.toString().replace(/\/$/, "");
+const bare = (href: string) => href.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const contacts = [
+  { label: profile.email, href: `mailto:${profile.email}` },
+  { label: profile.whatsapp.label, href: profile.whatsapp.href },
+  { label: bare(site), href: site },
+  ...socials
+    .filter((s) => ["linkedin", "github"].includes(s.id))
+    .map((s) => ({ label: bare(s.href), href: s.href })),
+];
+const range = (start: string, end: string) => `${start} – ${end}`;
+const monthYear = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric" });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{profile.name} | Résumé</title>
+    <meta name="description" content={`Résumé of ${profile.name}, ${profile.role}. ${resume.summary}`} />
+    <meta name="author" content={profile.name} />
+    <link rel="canonical" href={`${site}/resume/`} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
+  </head>
+  <body>
+    <nav class="bar" aria-label="Résumé">
+      <a href="/">← rifkhan.com</a>
+      <a class="bar-pdf" href={`/${resume.file}`} download>Download PDF</a>
+    </nav>
+
+    <main class="sheet">
+      <header class="top">
+        <h1>{profile.name}</h1>
+        <p class="role">{profile.role} · {profile.location}</p>
+        <ul class="contacts">
+          {contacts.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+        </ul>
+      </header>
+
+      <section>
+        <h2>Summary</h2>
+        <p class="summary">{resume.summary}</p>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        {
+          experience.map((job) => (
+            <article class="job">
+              <div class="line">
+                <h3>
+                  {job.title}, <span class="org">{job.company}</span>
+                </h3>
+                <span class="when">{range(job.start, job.end)}</span>
+              </div>
+              <p class="where">{job.location}</p>
+              <ul class="points">
+                {job.points.map((p) => <li>{p}</li>)}
+              </ul>
+            </article>
+          ))
+        }
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <dl class="skills">
+          {
+            skills.map((s) => (
+              <div>
+                <dt>{s.group}</dt>
+                <dd>{s.items.join(", ")}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section>
+        <h2>Certifications</h2>
+        <ul class="certs">
+          {
+            certifications.map((c) => (
+              <li>
+                {c.url ? <a href={c.url}>{c.title}</a> : <span>{c.title}</span>}
+                <span class="meta">
+                  {c.issuer}, {c.issued}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        <div class="line">
+          <h3>
+            {education.degree}, <span class="org">{education.school}</span>
+          </h3>
+          <span class="when">{range(education.startLabel, education.endLabel)}</span>
+        </div>
+        <p class="where">{education.summary}</p>
+      </section>
+
+      <section class="pair">
+        <div>
+          <h2>Community</h2>
+          <ul class="plain">
+            {
+              community.map((c) => (
+                <li>
+                  <a href={c.href}>{c.org === "Amazon Web Services" ? "AWS Community Builder" : `${c.org} practice`}</a>
+                  <span class="meta">since {c.start}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        {
+          posts.length > 0 && (
+            <div>
+              <h2>Recent writing</h2>
+              <ul class="plain">
+                {posts.map((p) => (
+                  <li>
+                    <a href={p.url}>{p.title}</a>
+                    <span class="meta">dev.to, {monthYear(p.date)}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  :root {
+    --display: "Bodoni Moda Variable", "Bodoni 72", Didot, Georgia, serif;
+    --sans: "Geist Variable", "Helvetica Neue", Arial, sans-serif;
+    --mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
+    --ink: #000;
+    --paper: #fff;
+    --soft: #555;
+    color-scheme: light;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 9.6pt;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a {
+    color: inherit;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.18em;
+  }
+
+  /* Screen: the sheet sits on the page like a card on the site. */
+  .bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    max-width: 210mm;
+    margin: 0 auto;
+    padding: 18px 16px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .bar a {
+    text-decoration: none;
+  }
+
+  .bar-pdf {
+    padding: 0.55rem 1rem;
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 3px 3px 0 #999;
+  }
+
+  .sheet {
+    max-width: 210mm;
+    margin: 0 auto 48px;
+    padding: 14mm 16mm;
+    border: 1.5px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+  }
+
+  @media screen and (max-width: 640px) {
+    .sheet {
+      margin: 0 16px 40px;
+      padding: 24px 20px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+  }
+
+  @page {
+    size: A4;
+    margin: 13mm 15mm;
+  }
+
+  @media print {
+    .bar {
+      display: none;
+    }
+
+    .sheet {
+      max-width: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      box-shadow: none;
+    }
+  }
+
+  /* Header */
+  .top {
+    padding-bottom: 4mm;
+    border-bottom: 1.5pt solid var(--ink);
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-variation-settings: "opsz" 96;
+    font-weight: 700;
+    font-size: 30pt;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .role {
+    margin-top: 1.5mm;
+    font-size: 11pt;
+    font-weight: 500;
+  }
+
+  .contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5mm 4.5mm;
+    margin-top: 2mm;
+    list-style: none;
+    font-family: var(--mono);
+    font-size: 8pt;
+  }
+
+  .contacts a {
+    text-decoration: none;
+  }
+
+  /* Sections */
+  section {
+    margin-top: 5mm;
+  }
+
+  h2 {
+    margin-bottom: 2mm;
+    padding-bottom: 1mm;
+    border-bottom: 0.6pt solid var(--ink);
+    font-family: var(--mono);
+    font-size: 8pt;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    break-after: avoid;
+  }
+
+  h3 {
+    font-size: 10.2pt;
+    font-weight: 600;
+  }
+
+  .org {
+    font-weight: 400;
+  }
+
+  .line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6mm;
+  }
+
+  .when,
+  .meta {
+    font-family: var(--mono);
+    font-size: 8pt;
+    color: var(--soft);
+    white-space: nowrap;
+  }
+
+  .where {
+    color: var(--soft);
+    font-size: 8.8pt;
+  }
+
+  .summary {
+    max-width: 165mm;
+  }
+
+  .job {
+    break-inside: avoid;
+  }
+
+  .job + .job {
+    margin-top: 3.5mm;
+  }
+
+  .points {
+    margin-top: 1mm;
+    padding-left: 4mm;
+  }
+
+  .points li::marker {
+    content: "–  ";
+  }
+
+  .skills {
+    display: grid;
+    gap: 0.8mm;
+  }
+
+  .skills div {
+    display: grid;
+    grid-template-columns: 38mm 1fr;
+    gap: 3mm;
+  }
+
+  .skills dt {
+    font-weight: 600;
+  }
+
+  .certs {
+    display: grid;
+    gap: 0.8mm;
+    list-style: none;
+  }
+
+  .certs li,
+  .plain li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 3mm;
+    break-inside: avoid;
+  }
+
+  .certs a,
+  .plain a {
+    text-decoration: none;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 8mm;
+    break-inside: avoid;
+  }
+
+  .plain {
+    display: grid;
+    gap: 1.2mm;
+    list-style: none;
+  }
+
+  .plain li {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  @media screen and (max-width: 640px) {
+    .line {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .pair {
+      grid-template-columns: 1fr;
+    }
+
+    .skills div {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .certs li {
+      flex-direction: column;
+      gap: 0;
+    }
+  }
+</style>

@@ -17,6 +17,13 @@ export const profile = {
   formEndpoint: "https://formsubmit.co/0b0e3c3c19367b3e02760961f41190c0",
 };
 
+// The résumé at /resume/, printed to a PDF on every build (scripts/make-resume-pdf.mjs).
+export const resume = {
+  file: "mohamed-rifkhan-resume.pdf",
+  summary:
+    "DevOps engineer since 2021, running cloud infrastructure on AWS and Azure with Terraform, Kubernetes and CI/CD. Certified Kubernetes Administrator and Application Developer, AWS Solutions Architect – Associate and Terraform Associate, and an AWS Community Builder.",
+};
+
 export const bio = [
   "I'm Rifkhan, a DevOps engineer from Kinniya on the east coast of Sri Lanka.",
   "I started in 2021 as a trainee at hSenid Mobile, writing Jenkins pipelines and learning Docker. Since then I've run Azure and AKS at Tech Venturas, AWS at Ceylon Solutions, and cloud infrastructure for Care Systems, a US healthcare workforce company.",
