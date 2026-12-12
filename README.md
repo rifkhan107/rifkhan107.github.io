@@ -33,6 +33,7 @@ with dev.to articles fetched at build time, into the dated history the page draw
 | Social preview, square portrait | `public/og-image.jpg`, `public/mohamed-rifkhan.jpg`, regenerate with `node scripts/make-og.mjs` |
 | Structured data for search | `src/data/seo.ts` |
 | Sitemap, robots.txt | `src/pages/sitemap.xml.ts`, `src/pages/robots.txt.ts` |
+| Writing section | every dev.to article, fetched at build by `src/data/posts.ts`; the AWS Community Builder card reads `community` in `src/data/site.ts` |
 | Scene markup and styles | `src/components/Scenes.astro` |
 | Scene behaviour | `src/scripts/scenes.ts` |
 | Scene titles and topics | `src/data/scenes.ts` |

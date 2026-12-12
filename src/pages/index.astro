@@ -3,14 +3,15 @@ import type { ImageMetadata } from "astro";
 import { Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import portrait from "../assets/mohamed-rifkhan.jpg";
-import { profile, bio, skills, socials, experience, now, resume } from "../data/site";
+import { profile, bio, skills, socials, experience, now, resume, community } from "../data/site";
 import { getPosts } from "../data/posts";
 import { getRepos } from "../data/repos";
 import { buildHistory, graphRows, NOW, type Commit, type Lane } from "../data/history";
 
 const posts = await getPosts(6);
+const allPosts = await getPosts(100);
 const commits = buildHistory(posts);
-const repoList = await getRepos(posts);
+const repoList = await getRepos(allPosts);
 const rows = graphRows(commits);
 const year = new Date().getFullYear();
 
@@ -47,6 +48,14 @@ const filters = ["all", "main", "certs", "writing", "community"];
 const currentJob = experience.find((j) => j.end === "Now");
 const lastJob = currentJob ? undefined : experience[0];
 const latestPost = posts[0];
+// The AWS Community Builder card in the Writing section.
+const builder = community.find((c) => c.org === "Amazon Web Services")!;
+const builderSince = new Date(`1 ${builder.start}`);
+const builderYears = Math.floor((Date.now() - builderSince.getTime()) / (365.25 * 24 * 3600 * 1000));
+const devto = socials.find((s) => s.id === "devto")!.href;
+const totalReactions = allPosts.reduce((n, p) => n + p.reactions, 0);
+const totalMinutes = allPosts.reduce((n, p) => n + p.readingMinutes, 0);
+
 const monthYearLabel = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
@@ -64,6 +73,7 @@ const palette: { id: string; name: string; items: PalItem[] }[] = [
     items: [
       { label: "Now", meta: "#now", href: "#now" },
       { label: "History", meta: "#history", href: "#history" },
+      { label: "Writing", meta: "#writing", href: "#writing" },
       { label: "Repositories", meta: "#repos", href: "#repos" },
       { label: "About", meta: "#about", href: "#about" },
       { label: "Contact", meta: "#contact", href: "#contact" },
@@ -91,7 +101,7 @@ const palette: { id: string; name: string; items: PalItem[] }[] = [
   {
     id: "articles",
     name: "Articles",
-    items: posts.map((p) => ({ label: p.title, meta: monthYearLabel(p.date), href: p.url, external: true, keywords: "dev.to article" })),
+    items: allPosts.map((p) => ({ label: p.title, meta: monthYearLabel(p.date), href: p.url, external: true, keywords: `dev.to article ${p.tags.join(" ")}` })),
   },
   {
     id: "repos",
@@ -120,6 +130,7 @@ const searchText = (it: PalItem, group: string) =>
       <ul class="nav">
         <li><a href="#now">Now</a></li>
         <li><a href="#history">History</a></li>
+        <li><a href="#writing">Writing</a></li>
         <li><a href="#repos">Repos</a></li>
         <li><a href="#about">About</a></li>
         <li><a href="#contact">Contact</a></li>
@@ -369,6 +380,45 @@ const searchText = (it: PalItem, group: string) =>
     </section>
 
     <!-- ============ Repositories ============ -->
+    <!-- ============ Writing ============ -->
+    {allPosts.length > 0 && (
+      <section class="writing wrap ruled" id="writing" aria-labelledby="writing-title" tabindex="-1">
+        <div class="section-top">
+          <div>
+            <h2 class="h2" id="writing-title">Writing</h2>
+            <p class="mono muted">{allPosts.length} articles on dev.to, newest first</p>
+          </div>
+          <a class="btn" href={devto} target="_blank" rel="noopener noreferrer">Read on dev.to</a>
+        </div>
+        <div class="writing-grid">
+          <aside class="builder" aria-label="AWS Community Builder">
+            <p class="mono builder-kicker">AWS Community Builder</p>
+            <p class="builder-years"><span>{builderYears}</span> years</p>
+            <p class="builder-line">{builder.category} category, since {builder.start}. I build on AWS and write it up for other builders.</p>
+            <dl class="builder-stats mono">
+              <div><dt>articles</dt><dd>{allPosts.length}</dd></div>
+              <div><dt>reactions</dt><dd>{totalReactions}</dd></div>
+              <div><dt>to read</dt><dd>{totalMinutes} min</dd></div>
+            </dl>
+            <a class="text-link mono" href={builder.href} target="_blank" rel="noopener noreferrer">Find me in the builder directory →</a>
+          </aside>
+          <ol class="post-list">
+            {allPosts.map((p) => (
+              <li class="post">
+                <span class="mono muted post-date">{monthYearLabel(p.date)}</span>
+                <div>
+                  <a class="post-title" href={p.url} target="_blank" rel="noopener noreferrer">{p.title}</a>
+                  <p class="mono muted post-meta">
+                    {p.readingMinutes} min read{p.reactions > 0 && <> · ♥ {p.reactions}</>}{p.tags.length > 0 && <> · {p.tags.slice(0, 3).map((t) => `#${t}`).join(" ")}</>}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    )}
+
     <section class="repos wrap ruled" id="repos" aria-labelledby="repos-title" tabindex="-1">
       <div class="section-top">
         <div>
