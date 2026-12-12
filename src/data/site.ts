@@ -42,6 +42,7 @@ export const socials = [
   { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/rifkhan107/" },
   { id: "x", label: "X", href: "https://x.com/rifkhan107" },
   { id: "devto", label: "dev.to", href: "https://dev.to/rifkhan107" },
+  { id: "awsbuilder", label: "AWS Builder Center", href: "https://builder.aws.com/community/@rifkhan" },
   { id: "tryhackme", label: "TryHackMe", href: "https://tryhackme.com/p/R1fkh4n" },
 ] as const;
 
@@ -137,7 +138,7 @@ export const community = [
     start: "Dec 2022",
     category: "Containers",
     note: "Containers category. I write up what I build on AWS and share it with the builder community.",
-    href: "https://aws.amazon.com/developer/community/community-builders/community-builders-directory/?cb-cards.sort-by=item.additionalFields.cbName&cb-cards.sort-order=asc&awsf.builder-category=*all&awsf.location=*all&awsf.year=*all&cb-cards.q=rifkhan&cb-cards.q_operator=AND",
+    href: "https://builder.aws.com/community/@rifkhan",
   },
   {
     role: "Started security practice on TryHackMe",
