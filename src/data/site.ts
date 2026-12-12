@@ -21,13 +21,13 @@ export const profile = {
 export const resume = {
   file: "mohamed-rifkhan-resume.pdf",
   summary:
-    "DevOps engineer since 2021, running cloud infrastructure on AWS and Azure with Terraform, Kubernetes and CI/CD. Certified Kubernetes Administrator and Application Developer, AWS Solutions Architect – Associate and Terraform Associate, and an AWS Community Builder.",
+    "DevOps engineer since 2021, running cloud infrastructure on AWS and Azure with Terraform, Kubernetes and CI/CD. Certified Kubernetes Administrator and Application Developer, AWS Solutions Architect – Associate and Terraform Associate, and an AWS Community Builder (Containers) since 2022.",
 };
 
 export const bio = [
   "I'm Rifkhan, a DevOps engineer from Kinniya on the east coast of Sri Lanka.",
   "I started in 2021 as a trainee at hSenid Mobile, writing Jenkins pipelines and learning Docker. Since then I've run Azure and AKS at Tech Venturas, AWS at Ceylon Solutions, and cloud infrastructure for Care Systems, a US healthcare workforce company.",
-  "Most days that means Terraform, Kubernetes and CI/CD. Outside work I'm an AWS Community Builder, I write up what I build on dev.to, and I keep my security skills sharp on TryHackMe.",
+  "Most days that means Terraform, Kubernetes and CI/CD. Outside work I've been an AWS Community Builder in the Containers category since 2022, I write up what I build on dev.to, and I keep my security skills sharp on TryHackMe.",
 ];
 
 // Text that runs around the ring on the home screen.
@@ -133,9 +133,10 @@ export const community = [
   {
     role: "Joined the AWS Community Builders program",
     org: "Amazon Web Services",
-    since: "2023",
-    start: "Aug 2023",
-    note: "I write up what I build on AWS and share it with the builder community.",
+    since: "2022",
+    start: "Dec 2022",
+    category: "Containers",
+    note: "Containers category. I write up what I build on AWS and share it with the builder community.",
     href: "https://aws.amazon.com/developer/community/community-builders/community-builders-directory/?cb-cards.sort-by=item.additionalFields.cbName&cb-cards.sort-order=asc&awsf.builder-category=*all&awsf.location=*all&awsf.year=*all&cb-cards.q=rifkhan&cb-cards.q_operator=AND",
   },
   {

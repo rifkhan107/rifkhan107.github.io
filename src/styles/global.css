@@ -1747,6 +1747,130 @@ h4 {
 }
 
 /* ------------------------------------------------------------------
+   Writing: AWS Community Builder card and every dev.to article
+------------------------------------------------------------------- */
+.writing {
+  margin-top: clamp(5rem, 10vw, 8rem);
+}
+
+.writing .section-top {
+  padding-top: 3.5rem;
+}
+
+.writing-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) 1fr;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+  margin-top: 2.5rem;
+}
+
+.builder {
+  position: sticky;
+  top: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  padding: 1.6rem;
+  border: 1.5px solid var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+  box-shadow: 6px 6px 0 var(--fg-3);
+}
+
+.builder-kicker {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.builder-years {
+  font-family: var(--display);
+  font-variation-settings: var(--display-settings);
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.builder-years span {
+  font-size: 4.5rem;
+  letter-spacing: -0.03em;
+}
+
+.builder-line {
+  font-size: 0.95rem;
+}
+
+.builder-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid currentColor;
+  font-size: 0.72rem;
+}
+
+.builder-stats dd {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.builder .text-link {
+  color: inherit;
+  font-size: 0.8rem;
+}
+
+.post-list {
+  list-style: none;
+  padding: 0;
+  border-top: 1.5px solid var(--fg);
+}
+
+.post {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--fg-3);
+}
+
+.post-date {
+  padding-top: 0.2rem;
+  font-size: 0.8rem;
+}
+
+.post-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.post-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.post-meta {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 760px) {
+  .writing-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .builder {
+    position: static;
+  }
+
+  .post {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+
+/* ------------------------------------------------------------------
    Repositories
 ------------------------------------------------------------------- */
 .repos .section-top {
